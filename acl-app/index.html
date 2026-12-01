@@ -8,6 +8,11 @@
 <meta name="theme-color" content="#1f2421">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Comeback">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <title>The Comeback</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -172,7 +177,9 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
       <p class="small" style="margin-top:18px">Target dates are rough guides, not medical advice. Her surgeon and PT set the real pace. Keep your link private.</p>
     </div>
   </section>
-</div></main>
+</div>
+<div class="wrap" id="homeTip" hidden style="margin-top:8px"><p class="small"><b>Save it to your home screen:</b> on iPhone, tap Share then “Add to Home Screen” (in Safari). On Android, tap ⋮ then “Add to Home screen” (in Chrome).</p></div>
+</main>
 </div>
 
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -190,8 +197,10 @@ const mdT=s=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeri
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
 let KEY=null;
-const hk=new URLSearchParams(location.hash.slice(1)).get('k');
+/* the key rides in the URL (?k=) so a home-screen shortcut keeps it; #k= links are converted */
+const hk=new URLSearchParams(location.hash.slice(1)).get('k')||new URLSearchParams(location.search).get('k');
 try{if(hk)localStorage.setItem('comeback-key',hk);KEY=hk||localStorage.getItem('comeback-key')}catch(e){KEY=hk}
+if(KEY&&new URLSearchParams(location.search).get('k')!==KEY){try{history.replaceState(null,'',location.pathname+'?k='+encodeURIComponent(KEY))}catch(e){}}
 let S=null,role=null,busy=false,celebrating=false,openId=null;
 
 async function rpc(fn,args){
@@ -290,17 +299,24 @@ function drawField(){
   if(!vert){const [nx,ny]=M(L*.83,6.4);o+='<text x="'+nx+'" y="'+ny+'" text-anchor="middle" class="v" font-size="'+Math.max(10,sc*2.0).toFixed(0)+'" fill="#fff" opacity=".92" style="stroke:none">RICHARD F. GARBER FIELD</text>'}
   const lab=(x,txt,col)=>{const [lx,ly]=M(x,vert?Wd/2:Wd/2+17);return '<text x="'+lx+'" y="'+(vert?ly+(x<L/2?-sc*13.5:sc*13.5+12):ly)+'" text-anchor="middle" class="v" font-size="13" fill="'+col+'" style="paint-order:stroke;stroke:#1d3a1c;stroke-width:4px">'+txt+'</text>'};
   o+=lab(gx[0],'SURGERY','#fff')+lab(gx[1],'SIGNING DAY',GOLD);
-  // the run: surgery goal -> signing goal
-  const ms=field(),N=ms.length,x0=gx[0]+12.5,x1=gx[1]-6;
-  const at=t=>M(x0+(x1-x0)*t,Wd/2+19*Math.sin(Math.PI*Math.min(t*1.15,1))*Math.sin(t*Math.PI*3.5));
-  const curve=(t0,t1)=>{const q=[];const k=Math.max(2,Math.ceil((t1-t0)*140));for(let i=0;i<=k;i++)q.push(at(t0+(t1-t0)*i/k));return pl(q)};
-  const tOf=i=>N>1?i/(N-1):1;
+  // one time axis for the whole field: surgery = near goal, signing day = far goal
+  const tS=D(S.settings?.surgery_date||'2026-11-13'),um0=S.milestones.find(m=>m.id==='umass'),tG=D(um0?.target_date||'2027-11-15');
+  const xOf=d=>gx[0]+(D(d)-tS)/(tG-tS)*(gx[1]-gx[0]);
+  const ms=field(),N=ms.length;
+  let prev=tS;const when=ms.map(m=>{let d=m.target_date?D(m.target_date):new Date(prev.getTime()+7*864e5);prev=d;return key(d)});
+  const pts=ms.map((m,i)=>m.id==='umass'?M(gx[1],Wd/2):M(Math.max(gx[0]+9,Math.min(gx[1]-10,xOf(when[i]))),Wd/2+17*Math.sin(1.25*i+.7)));
+  const chain=[M(gx[0]+3,Wd/2)].concat(pts);
+  const spline=(P,n)=>{let d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);for(let i=0;i<n&&i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+    d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+' '+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+' '+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)}return d};
+  // today line across the field
+  {const xt=xOf(S.today);if(xt>gx[0]&&xt<gx[1]){const [p1x,p1y]=M(xt,b0),[p2x,p2y]=M(xt,Wd-b0);o+='<path d="M'+p1x+' '+p1y+' L'+p2x+' '+p2y+'" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="6 6"/>';
+    const [tx,ty]=M(xt,b0+2.2);o+='<text x="'+(tx+(vert?0:4))+'" y="'+(ty+(vert?-4:0))+'" font-size="12" font-weight="800" fill="#fff" font-family="Archivo,sans-serif" text-anchor="'+(vert?'start':'start')+'" style="paint-order:stroke;stroke:#1d3a1c;stroke-width:3px">Today</text>'}}
   let lastDone=-1;ms.forEach((x,i)=>{if(x.status==='approved')lastDone=i});
-  o+='<path d="'+curve(0,1)+'" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/>';
-  if(lastDone>=0)o+='<path d="'+curve(0,tOf(lastDone))+'" fill="none" stroke="'+GOLD+'" stroke-width="5" stroke-linecap="round"/>';
+  o+='<path d="'+spline(chain,chain.length)+'" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/>';
+  if(lastDone>=0)o+='<path d="'+spline(chain,lastDone+1)+'" fill="none" stroke="'+GOLD+'" stroke-width="5" stroke-linecap="round"/>';
   const nextI=ms.findIndex(x=>x.status!=='approved');
   const r=vert?Math.max(12,Math.min(15,W/27)):Math.max(13,Math.min(17,W/62));
-  const posOf=(x,i)=>x.id==='umass'?M(gx[1],Wd/2):at(tOf(i));
+  const posOf=(x,i)=>pts[i];
   ms.forEach((x,i)=>{const [px,py]=posOf(x,i),st=x.status;
     const fill=st==='approved'?GOLD:st==='claimed'?'#d5ead0':'#fff';
     o+='<g class="spot" tabindex="0" role="button" data-spot="'+esc(x.id)+'" aria-label="'+esc(x.title)+(st==='approved'?', unlocked':st==='claimed'?', waiting for OK':'')+'">';
@@ -314,9 +330,9 @@ function drawField(){
     o+='<g class="ball" pointer-events="none"><circle cx="'+(px+r*.95)+'" cy="'+(py-r*.95)+'" r="'+(r*.5)+'" fill="#fff36b" stroke="#14181a" stroke-width="1.5"/></g>';
     if(!vert){const lx=Math.min(Math.max(px,90),W-90);o+='<text x="'+lx+'" y="'+(py+r+21)+'" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Archivo,sans-serif" style="paint-order:stroke;stroke:#1d3a1c;stroke-width:4px">Next: '+esc(nx.title)+'</text>'}}
   // sideline timeline of dates: surgery day -> Dec 1 2027
-  {const t0=D(S.settings?.surgery_date||'2026-11-13'),t1=D('2027-12-01'),uOf=d=>Math.max(0,Math.min(1,(D(d)-t0)/(t1-t0)));
+  {const uOf=d=>Math.max(0,Math.min(L,xOf(d)))/L;
    const SP=u=>vert?[pad+FW+side/2+2,pad+u*FH]:[pad+u*FW,pad+FH+22];
-   const [a1,a2]=SP(0),[b1,b2]=SP(1),[n1,n2]=SP(uOf(S.today));
+   const [a1,a2]=SP(uOf(key(tS))),[b1,b2]=SP(uOf('2027-12-01')),[n1,n2]=SP(uOf(S.today));
    o+='<path d="M'+a1+' '+a2+' L'+b1+' '+b2+'" stroke="#454b47" stroke-width="6" stroke-linecap="round"/><path d="M'+a1+' '+a2+' L'+n1+' '+n2+'" stroke="'+GOLD+'" stroke-width="6" stroke-linecap="round"/>';
    for(let i=0;i<=12;i++){const d=new Date(2026,11+i,1,12),[k1,k2]=SP(uOf(key(d)));
      o+=vert?'<path d="M'+(k1-5)+' '+k2+' h10" stroke="#8a948e" stroke-width="1.5"/>':'<path d="M'+k1+' '+(k2-5)+' v10" stroke="#8a948e" stroke-width="1.5"/>';
@@ -393,6 +409,7 @@ $('addForm').addEventListener('submit',async e=>{e.preventDefault();if(await act
 new ResizeObserver(()=>{if(S)drawField()}).observe($('field'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY)load()});
 setInterval(()=>{if(!document.hidden&&KEY&&!busy&&$('scrim').hidden&&!document.activeElement?.matches('input,textarea,select'))load()},45000);
+if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))$('homeTip').hidden=false;
 if(KEY)load();else $('gate').hidden=false;
 }
 </script>
