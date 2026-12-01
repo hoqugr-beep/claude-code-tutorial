@@ -5,30 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#2e7d4f">
+<meta name="theme-color" content="#1f2421">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Comeback">
 <title>The Comeback</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* IDEA the recovery year is a lacrosse field: surgery at one goal, UMass signing day in the other
+/* IDEA the recovery year is Garber Field: surgery at one goal, UMass signing day in the other
    PICTURE the chalked field itself, every milestone a spot on the run to goal; tap one to open it
    COLOUR turf green field, chalk white, near-black ink, maroon for the big day, gold for unlocked
    TYPE Graduate (varsity lettering) + Archivo
    LAYOUT green band: title + scoreboard, field full width; below: today / up next / notes. Phone: field turns vertical */
-:root{color-scheme:light dark;--paper:light-dark(#ffffff,#0f1412);--ink:light-dark(#14181a,#eef2ee);--mute:light-dark(#5f6b66,#9fb0a8);--line:light-dark(#e4e9e6,#26302b);--surface:light-dark(#f4f7f5,#17201b);--turf:#2e7d4f;--turf2:#2a7448;--chalk:#f7f9f4;--maroon:#881c1c;--gold:#ffc72c}
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#0f1412);--ink:light-dark(#14181a,#eef2ee);--mute:light-dark(#5f6b66,#9fb0a8);--line:light-dark(#e4e9e6,#26302b);--surface:light-dark(#f4f7f5,#17201b);--turf:#2e7d4f;--asphalt:#1f2421;--turf2:#2a7448;--chalk:#f7f9f4;--maroon:#881c1c;--gold:#ffc72c}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 .pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
 .v{font-family:Graduate,Archivo,sans-serif;font-weight:400;letter-spacing:.01em}
-.turf{background:var(--turf);color:var(--chalk);padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:26px}
+.turf{background:var(--asphalt);color:var(--chalk);padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:26px}
 .head{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
 h1{margin:0;font-size:clamp(30px,5.4vw,52px);line-height:1.02}
 .season{margin:6px 0 0;opacity:.85;font-weight:600}
-.pill{display:inline-block;margin-left:8px;font-size:13px;font-weight:800;padding:1px 9px;border-radius:999px;background:var(--chalk);color:var(--turf);vertical-align:2px}
+.pill{display:inline-block;margin-left:8px;font-size:13px;font-weight:800;padding:1px 9px;border-radius:999px;background:var(--maroon);color:#fff;vertical-align:2px}
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#101312;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #0b0d0c;min-width:min(100%,420px)}
 .board div{padding:8px 14px 10px;border-left:2px solid #222826;text-align:center}
 .board div:first-child{border-left:0}
@@ -255,52 +255,61 @@ function actions(m){
   return m.status==='approved'?'<button class="btn alt" data-reopen="'+esc(m.id)+'">Undo</button>':'<button class="btn" data-approve="'+esc(m.id)+'">'+(m.status==='claimed'?'Approve &amp; unlock':'Mark done')+'</button>';
 }
 
-/* ---------- the field ---------- */
+/* ---------- the field: drawn after Garber Field (women's lacrosse markings) ---------- */
 function drawField(){
-  const svg=$('field'),W=svg.clientWidth||900,vert=W<620;
-  const H=vert?Math.round(W*1.45):Math.round(Math.min(W*0.44,470));
+  const svg=$('field'),W=svg.clientWidth||900,vert=W<620,L=110,Wd=60,pad=vert?10:16;
+  const FW=W-2*pad,H=Math.round(vert?FW*L/Wd+2*pad:FW*Wd/L+2*pad),FH=H-2*pad;
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
-  const m=10,FW=W-2*m,FH=H-2*m;
-  // field in "long" coords: u along goal-to-goal (0..1), v across (0..1)
-  const P=(u,v)=>vert?[m+v*FW,m+u*FH]:[m+u*FW,m+(1-v)*FH];
-  const len=vert?FH:FW,wid=vert?FW:FH;
-  let o='';
-  const n=12;for(let i=0;i<n;i++){const [x0,y0]=P(i/n,0),[x1,y1]=P((i+1)/n,1);o+='<rect x="'+Math.min(x0,x1)+'" y="'+Math.min(y0,y1)+'" width="'+Math.abs(x1-x0)+'" height="'+Math.abs(y1-y0)+'" fill="'+(i%2?'var(--turf2)':'#33865a')+'"/>'}
-  const line=(u0,v0,u1,v1,w)=>{const [a,b]=P(u0,v0),[c,d]=P(u1,v1);return '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="var(--chalk)" stroke-opacity=".85" stroke-width="'+(w||2)+'"/>'};
-  const [bx,by]=P(0,0),[ex,ey]=P(1,1);
-  o+='<rect x="'+Math.min(bx,ex)+'" y="'+Math.min(by,ey)+'" width="'+Math.abs(ex-bx)+'" height="'+Math.abs(ey-by)+'" fill="none" stroke="var(--chalk)" stroke-opacity=".9" stroke-width="3"/>';
-  o+=line(.5,0,.5,1,2)+line(.3,0,.3,1,1.5)+line(.7,0,.7,1,1.5);
-  const [cx,cy]=P(.5,.5);o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(wid*.06)+'" fill="none" stroke="var(--chalk)" stroke-opacity=".7" stroke-width="2"/>';
-  const gu=.09,cr=Math.min(wid*.11,len*.06);
-  [gu,1-gu].forEach((u,i)=>{const [gx,gy]=P(u,.5);o+='<circle cx="'+gx+'" cy="'+gy+'" r="'+cr+'" fill="'+(i?'color-mix(in srgb,var(--maroon) 55%,transparent)':'none')+'" stroke="var(--chalk)" stroke-width="2.5"/>';
-    const gw=cr*.55,gd=cr*.35,s=i?1:-1;const pts=vert?[[gx-gw,gy],[gx-gw*.7,gy+s*gd],[gx+gw*.7,gy+s*gd],[gx+gw,gy]]:[[gx,gy-gw],[gx-s*gd,gy-gw*.7],[gx-s*gd,gy+gw*.7],[gx,gy+gw]];
-    o+='<path d="M'+pts.map(p=>p.join(' ')).join(' L')+'" fill="none" stroke="var(--chalk)" stroke-width="3" stroke-linejoin="round"/>'});
-  const [sx,sy]=P(gu,.5),[fx,fy]=P(1-gu,.5);
-  o+='<text x="'+sx+'" y="'+(vert?sy-cr-8:sy+cr+18)+'" text-anchor="middle" class="v" font-size="12" fill="var(--chalk)" opacity=".9">SURGERY</text>';
-  o+='<text x="'+fx+'" y="'+(vert?fy+cr+18:fy+cr+18)+'" text-anchor="middle" class="v" font-size="13" fill="var(--gold)">SIGNING DAY</text>';
-  // run path
-  const ms=field(),N=ms.length,u0=gu+.06,u1=1-gu;
-  const at=t=>{const u=u0+(u1-u0)*t,amp=.3*Math.sin(Math.PI*t),v=.5+amp*Math.sin(t*Math.PI*3.5);return P(u,v)};
-  const curve=(t0,t1)=>{let d='';const k=Math.max(2,Math.ceil((t1-t0)*120));for(let i=0;i<=k;i++){const [x,y]=at(t0+(t1-t0)*i/k);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
+  const M=(x,y)=>vert?[pad+(y/Wd)*FW,pad+(x/L)*FH]:[pad+(x/L)*FW,pad+(y/Wd)*FH];
+  const sc=vert?FW/Wd:FW/L;
+  const pl=pts=>pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  const seg=(x0,y0,x1,y1,c,w)=>'<path d="'+pl([M(x0,y0),M(x1,y1)])+'" stroke="'+c+'" stroke-width="'+(w||2)+'" fill="none"/>';
+  const arc=(cx,cy,r,a0,a1)=>{const q=[];for(let i=0;i<=48;i++){const a=(a0+(a1-a0)*i/48)*Math.PI/180;q.push(M(cx+r*Math.cos(a),cy+r*Math.sin(a)))}return q};
+  const GOLD='#f3c437',WH='rgba(255,255,255,.9)';
+  let o='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="14" fill="#2b302d"/>';
+  for(let i=0;i<11;i++){const [a,b]=M(i*10,0),[c,d]=M(i*10+10,Wd);o+='<rect x="'+Math.min(a,c)+'" y="'+Math.min(b,d)+'" width="'+Math.abs(c-a)+'" height="'+Math.abs(d-b)+'" fill="'+(i%2?'#478f3b':'#4f9a42')+'"/>'}
+  const b0=3,[ra,rb]=M(b0,b0),[rc,rd]=M(L-b0,Wd-b0);
+  o+='<rect x="'+Math.min(ra,rc)+'" y="'+Math.min(rb,rd)+'" width="'+Math.abs(rc-ra)+'" height="'+Math.abs(rd-rb)+'" fill="none" stroke="'+GOLD+'" stroke-width="2.5"/>';
+  o+=seg(L*.3,b0,L*.3,Wd-b0,WH)+seg(L*.7,b0,L*.7,Wd-b0,WH)+seg(L/2,b0,L/2,Wd-b0,WH,1.5);
+  o+='<path d="'+pl(arc(L/2,Wd/2,9,0,360))+'" fill="none" stroke="'+GOLD+'" stroke-width="2.5"/>';
+  {const [cx,cy]=M(L/2,Wd/2),lw=sc*15,lh=lw*1050/1280;
+   o+='<image href="umass-logo.webp" x="'+(cx-lw/2)+'" y="'+(cy-lh/2)+'" width="'+lw+'" height="'+lh+'" pointer-events="none" aria-hidden="true"/>'}
+  const gx=[15,L-15];
+  gx.forEach((x,i)=>{const dir=i?180:0,y=Wd/2;
+    if(i)o+='<path d="'+pl(arc(x,y,12,dir-105,dir+105))+' Z" fill="rgba(136,28,28,.38)"/>';
+    o+='<path d="'+pl(arc(x,y,12,dir-105,dir+105))+'" fill="none" stroke="'+GOLD+'" stroke-width="2.5"/>';
+    const e1=arc(x,y,8,dir-80,dir+80);
+    o+='<path d="'+pl([M(x,y)].concat(e1).concat([M(x,y)]))+'" fill="none" stroke="'+GOLD+'" stroke-width="2.5" stroke-linejoin="round"/>';
+    o+='<path d="'+pl(arc(x,y,3,0,360))+'" fill="'+(i?'rgba(136,28,28,.6)':'none')+'" stroke="'+WH+'" stroke-width="2"/>';
+    const bk=i?1:-1,[t1,t2]=M(x+bk*1.8,y-1.6),[t3,t4]=M(x+bk*1.8,y+1.6),[t5,t6]=M(x+bk*3.4,y);
+    o+='<path d="M'+t1+' '+t2+' L'+t5+' '+t6+' L'+t3+' '+t4+'" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>'});
+  if(!vert){const [nx,ny]=M(L*.83,6.4);o+='<text x="'+nx+'" y="'+ny+'" text-anchor="middle" class="v" font-size="'+Math.max(10,sc*2.0).toFixed(0)+'" fill="#fff" opacity=".92" style="stroke:none">RICHARD F. GARBER FIELD</text>'}
+  const lab=(x,txt,col)=>{const [lx,ly]=M(x,vert?Wd/2:Wd/2+17);return '<text x="'+lx+'" y="'+(vert?ly+(x<L/2?-sc*13.5:sc*13.5+12):ly)+'" text-anchor="middle" class="v" font-size="13" fill="'+col+'" style="paint-order:stroke;stroke:#1d3a1c;stroke-width:4px">'+txt+'</text>'};
+  o+=lab(gx[0],'SURGERY','#fff')+lab(gx[1],'SIGNING DAY',GOLD);
+  // the run: surgery goal -> signing goal
+  const ms=field(),N=ms.length,x0=gx[0]+12.5,x1=gx[1]-6;
+  const at=t=>M(x0+(x1-x0)*t,Wd/2+19*Math.sin(Math.PI*Math.min(t*1.15,1))*Math.sin(t*Math.PI*3.5));
+  const curve=(t0,t1)=>{const q=[];const k=Math.max(2,Math.ceil((t1-t0)*140));for(let i=0;i<=k;i++)q.push(at(t0+(t1-t0)*i/k));return pl(q)};
   const tOf=i=>N>1?i/(N-1):1;
   let lastDone=-1;ms.forEach((x,i)=>{if(x.status==='approved')lastDone=i});
-  o+='<path d="'+curve(0,1)+'" fill="none" stroke="var(--chalk)" stroke-opacity=".75" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/>';
-  if(lastDone>=0)o+='<path d="'+curve(0,tOf(lastDone))+'" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round"/>';
+  o+='<path d="'+curve(0,1)+'" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/>';
+  if(lastDone>=0)o+='<path d="'+curve(0,tOf(lastDone))+'" fill="none" stroke="'+GOLD+'" stroke-width="5" stroke-linecap="round"/>';
   const nextI=ms.findIndex(x=>x.status!=='approved');
-  const r=vert?Math.max(12,Math.min(16,W/26)):Math.max(13,Math.min(17,W/60));
-  ms.forEach((x,i)=>{const [px,py]=x.id==='umass'?[fx,fy]:at(tOf(i));const st=x.status;
-    const fill=st==='approved'?'var(--gold)':st==='claimed'?'#cfe7d8':'var(--chalk)';
+  const r=vert?Math.max(12,Math.min(15,W/27)):Math.max(13,Math.min(17,W/62));
+  const posOf=(x,i)=>x.id==='umass'?M(gx[1],Wd/2):at(tOf(i));
+  ms.forEach((x,i)=>{const [px,py]=posOf(x,i),st=x.status;
+    const fill=st==='approved'?GOLD:st==='claimed'?'#d5ead0':'#fff';
     o+='<g class="spot" tabindex="0" role="button" data-spot="'+esc(x.id)+'" aria-label="'+esc(x.title)+(st==='approved'?', unlocked':st==='claimed'?', waiting for OK':'')+'">';
     o+='<circle class="hit" cx="'+px+'" cy="'+py+'" r="'+(r+9)+'" fill="transparent"/>';
-    if(x.id==='umass')o+='<path d="'+star(px,py,r+8,(r+8)*.45)+'" fill="'+(st==='approved'?'var(--gold)':'var(--chalk)')+'" stroke="var(--maroon)" stroke-width="3"/>';
-    else if(x.kind==='date')o+='<rect x="'+(px-r*.85)+'" y="'+(py-r*.85)+'" width="'+r*1.7+'" height="'+r*1.7+'" rx="3" transform="rotate(45 '+px+' '+py+')" fill="'+fill+'" stroke="var(--maroon)" stroke-width="3"/>';
-    else o+='<circle cx="'+px+'" cy="'+py+'" r="'+r+'" fill="'+fill+'" stroke="#163d27" stroke-width="2.5"/>';
-    o+=st==='approved'&&x.id!=='umass'?'<path d="M'+(px-r*.4)+' '+py+' l'+(r*.3)+' '+(r*.35)+' l'+(r*.55)+' '+(-r*.65)+'" fill="none" stroke="#14181a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>':x.id==='umass'?'':'<text x="'+px+'" y="'+(py+4.5)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#163d27" pointer-events="none" font-family="Archivo,sans-serif">'+(i+1)+'</text>';
+    if(x.id==='umass')o+='<path d="'+star(px,py,r+9,(r+9)*.45)+'" fill="'+(st==='approved'?GOLD:'#fff')+'" stroke="#881c1c" stroke-width="3"/>';
+    else if(x.kind==='date')o+='<rect x="'+(px-r*.85)+'" y="'+(py-r*.85)+'" width="'+r*1.7+'" height="'+r*1.7+'" rx="3" transform="rotate(45 '+px+' '+py+')" fill="'+fill+'" stroke="#881c1c" stroke-width="3"/>';
+    else o+='<circle cx="'+px+'" cy="'+py+'" r="'+r+'" fill="'+fill+'" stroke="#1d3a1c" stroke-width="2.5"/>';
+    if(st==='approved'&&x.id!=='umass')o+='<path d="M'+(px-r*.4)+' '+py+' l'+(r*.3)+' '+(r*.35)+' l'+(r*.55)+' '+(-r*.65)+'" fill="none" stroke="#14181a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>';
+    else if(x.id!=='umass')o+='<text x="'+px+'" y="'+(py+4.5)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#1d3a1c" pointer-events="none" font-family="Archivo,sans-serif">'+(i+1)+'</text>';
     o+='</g>'});
-  // ball on the next spot, label it
-  if(nextI>=0){const nx=ms[nextI];const [px,py]=nx.id==='umass'?[fx,fy]:at(tOf(nextI));
-    o+='<g class="ball" pointer-events="none"><circle cx="'+(px+r*.95)+'" cy="'+(py-r*.95)+'" r="'+(r*.55)+'" fill="#fff59d" stroke="#14181a" stroke-width="1.5"/></g>';
-    if(!vert){const lx=Math.min(Math.max(px,80),W-80);o+='<text x="'+lx+'" y="'+(py+r+20)+'" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Archivo,sans-serif" style="paint-order:stroke;stroke:#1d5636;stroke-width:4px">'+esc(nx.title)+'</text>'}}
+  if(nextI>=0){const nx=ms[nextI],[px,py]=posOf(nx,nextI);
+    o+='<g class="ball" pointer-events="none"><circle cx="'+(px+r*.95)+'" cy="'+(py-r*.95)+'" r="'+(r*.5)+'" fill="#fff36b" stroke="#14181a" stroke-width="1.5"/></g>';
+    if(!vert){const lx=Math.min(Math.max(px,90),W-90);o+='<text x="'+lx+'" y="'+(py+r+21)+'" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Archivo,sans-serif" style="paint-order:stroke;stroke:#1d3a1c;stroke-width:4px">Next: '+esc(nx.title)+'</text>'}}
   svg.innerHTML=o;
 }
 function star(cx,cy,R,r){let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,q=i%2?r:R;p+=(i?'L':'M')+(cx+Math.cos(a)*q).toFixed(1)+' '+(cy+Math.sin(a)*q).toFixed(1)}return p+'Z'}
