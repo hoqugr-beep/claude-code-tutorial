@@ -1,0 +1,351 @@
+<title>ACL Comeback Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, cheerful: a family's shared rehab game
+   IDEA a trail map / board game: each PT milestone is a station on the road back to the field
+   PICTURE the full-width trail of 13 stations across four coloured phase zones, a pulsing marker on the next one
+   COLOUR white ground, deep plum ink, coral leads, orange / green / indigo mark the later phases
+   TYPE Lilita One display + Nunito text
+   LAYOUT title + stats row, trail full width, then milestones left and log/shop/notes right; phone stacks trail, log, milestones, shop, notes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140e1f);--ink:light-dark(#21123a,#f3eefc);--mute:light-dark(#6d6280,#a99fbb);--line:light-dark(#ebe5f2,#2c2340);--panel:light-dark(#faf7fd,#1c1529);--p1:#ff5a5f;--p2:#ff9f1c;--p3:#16b39f;--p4:#4b47e0;--gold:#ffc233}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:26px;margin-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.sub{color:var(--mute);margin:6px 0 0}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-width:96px}
+.stat b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:28px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.star b{color:#d99a00}
+.trail{position:relative;margin-top:18px}
+.trail svg{display:block;width:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Nunito,sans-serif}
+.next{margin-top:8px;font-size:17px}
+.next b{color:var(--p1)}
+.grid{display:grid;gap:28px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.phase{margin-bottom:22px}
+.phase h3{font-size:21px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.phase h3 small{font-family:Nunito;font-size:14px;color:var(--mute);font-weight:600}
+.ms{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.chk{width:44px;height:44px;border-radius:50%;border:3px solid var(--c);background:transparent;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800;transition:transform .15s}
+.chk:hover{transform:scale(1.08)}
+.done .chk{background:var(--c)}
+.ms h4{margin:0;font-size:17px;font-weight:800}
+.done h4{text-decoration:line-through;text-decoration-color:var(--c);text-decoration-thickness:3px}
+.ms p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.rw{grid-column:2;display:flex;gap:8px;align-items:center;font-size:14px}
+.rw input{flex:1;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.when{font-size:13px;color:var(--c);font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:22px}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:4px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:12px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.pt{display:flex;gap:10px;align-items:center;font-weight:800;margin-bottom:12px;cursor:pointer}
+.pt input{width:24px;height:24px;accent-color:var(--p1)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;padding:8px 14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{background:var(--p1);color:#fff;border:0;border-radius:12px;font:inherit;font-weight:800;padding:11px 18px;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
+.shop{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.item .cost{font-family:'Lilita One';color:#d99a00;white-space:nowrap}
+.item.got{opacity:.6}.item.got .t{text-decoration:line-through}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ideas button{border:1px dashed var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.feed{display:grid;gap:12px}
+.entry{border-left:4px solid var(--who);padding:4px 0 4px 12px}
+.entry .meta{font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.entry .meta b{color:var(--who)}
+.entry p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.x{border:0;background:none;color:var(--mute);cursor:pointer;font:inherit;font-size:13px;margin-left:auto}
+.spark{height:120px;position:relative;margin-bottom:6px}.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.empty{color:var(--mute);font-size:15px}
+.notice{background:color-mix(in srgb,var(--p2) 18%,var(--bg));border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px}
+.fine{font-size:13px;color:var(--mute);margin-top:24px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+.modal{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;z-index:40;padding:16px}
+.modal>div{background:var(--bg);border-radius:22px;padding:28px;max-width:420px;width:100%;text-align:center;border:4px solid var(--gold)}
+.modal h2{font-size:36px;color:var(--p1)}
+.modal .big{font-size:18px;margin:10px 0 18px}
+.setup .row{margin-bottom:12px}
+@keyframes pulse{0%{r:16;opacity:.9}100%{r:30;opacity:0}}
+.ring{animation:pulse 1.6s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title">The Comeback</h1>
+      <p class="sub" id="subtitle">Every milestone on the road back, with rewards along the way.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sWeek">–</b><span>since surgery</span></div>
+      <div class="stat star"><b id="sStars">0</b><span>stars to spend</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>day PT streak</span></div>
+      <div class="stat"><b id="sDone">0/13</b><span>milestones</span></div>
+    </div>
+  </div>
+  <div class="trail" id="trail"><svg id="trailSvg" role="img" aria-label="Recovery trail map"></svg></div>
+  <div class="next" id="next"></div>
+  <div id="notice" class="notice" hidden></div>
+
+  <div class="card setup" id="setup" hidden style="margin-top:18px">
+    <h2>Set up the game</h2>
+    <form id="setupForm">
+      <div class="row">
+        <div><label for="cfgName">Her name</label><input id="cfgName" maxlength="40" required></div>
+        <div><label for="cfgDate">Surgery date</label><input id="cfgDate" type="date"></div>
+        <div><label for="cfgSport">Getting back to</label><input id="cfgSport" maxlength="40" placeholder="soccer, dance…"></div>
+      </div>
+      <button class="btn">Save</button> <button type="button" class="btn ghost" id="setupCancel">Cancel</button>
+    </form>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap grid">
+  <section id="msCol">
+    <h2>Milestones</h2>
+    <div id="msList"></div>
+  </section>
+  <section>
+    <div class="card">
+      <h2>Log today</h2>
+      <form id="logForm">
+        <div style="margin-bottom:12px"><span class="seg" id="whoSeg"><button type="button" data-who="her" aria-pressed="true" id="whoHer">Her</button><button type="button" data-who="parent" aria-pressed="false">Parent</button></span></div>
+        <label class="pt"><input type="checkbox" id="lPt"> Did home PT exercises today (+1 star)</label>
+        <div class="row">
+          <div><label for="lBend">Knee bend °</label><input id="lBend" type="number" min="0" max="160" inputmode="numeric" placeholder="e.g. 95"></div>
+          <div><label for="lPain">Pain 0–10</label><input id="lPain" type="number" min="0" max="10" inputmode="numeric"></div>
+          <div><label for="lSwell">Swelling</label><select id="lSwell"><option value="">–</option><option>none</option><option>a little</option><option>a lot</option></select></div>
+        </div>
+        <label for="lText">Note</label>
+        <textarea id="lText" maxlength="2000" placeholder="How did it feel? A win, a worry, a cheer…"></textarea>
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="logBtn">Post</button><span id="logMsg" class="empty"></span></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Knee bend</h2>
+      <div class="spark" id="spark"><svg id="sparkSvg"></svg></div>
+      <p class="empty" id="sparkNote" style="margin:0">Log a bend angle to start the chart. The dashed line is the ~120° "Happy Knee" mark.</p>
+    </div>
+
+    <div class="card">
+      <h2>Star shop</h2>
+      <p class="empty" style="margin-top:-6px">Stars: 1 per PT day, 10 per milestone. Spend them here.</p>
+      <div class="shop" id="shop"></div>
+      <form id="shopForm" class="row" style="margin:12px 0 0;grid-template-columns:minmax(0,1fr) 6em auto">
+        <input id="rText" maxlength="80" placeholder="Add a reward" aria-label="Reward">
+        <input id="rCost" type="number" min="1" max="500" value="5" aria-label="Star cost">
+        <button class="btn sm">Add</button>
+      </form>
+      <div class="ideas" id="ideas"></div>
+    </div>
+
+    <h2>Notes &amp; progress</h2>
+    <div class="feed" id="feed"></div>
+  </section>
+</div>
+<div class="wrap"><p class="fine">Typical timelines are general guides from common ACL rehab protocols, not medical advice. Her surgeon and physical therapist set the real pace, especially if the meniscus or other ligaments were repaired. <a href="#" id="editSetup">Edit name &amp; surgery date</a></p></div>
+</div>
+
+<canvas id="confetti" hidden></canvas>
+<div class="modal" id="modal" hidden><div><h2 id="mTitle">Unlocked!</h2><p class="big" id="mBody"></p><button class="btn" id="mClose">Yay!</button></div></div>
+
+<script>
+{
+const PH=[
+ {n:'Phase 1',t:'The Foundation',w:'Weeks 1–6',c:'var(--p1)'},
+ {n:'Phase 2',t:'Daily Normalcy & Strength',w:'Weeks 6–12',c:'var(--p2)'},
+ {n:'Phase 3',t:'Dynamic Movement',w:'Months 3–6',c:'var(--p3)'},
+ {n:'Phase 4',t:'Return to Sport',w:'Months 9–12',c:'var(--p4)'}];
+const MS=[
+ ['quad',0,'Waking up the quad','Straight-leg raise with no knee bend or lag.','Weeks 1–2','Favourite takeout night'],
+ ['ext',0,'Full knee extension','Surgical leg gets completely straight, matching the other knee.','Weeks 2–4','New show or movie pick'],
+ ['crutch',0,'Ditching the crutches','Walking smoothly on flat ground, no limp, no aids.','Weeks 2–6','Crutch-burning party (not literally)'],
+ ['happy',0,'The "Happy Knee" checkpoint','Minimal swelling, good control, bend to about 120–130°.','Around week 6','New video game or book'],
+ ['stairs',1,'Stair mastery','Up and down stairs smoothly, no handrail or hip hitching.','Weeks 8–12',''],
+ ['brace',1,'Ditching the brace','Surgeon clears her to stop wearing the hinged brace for walking.','Weeks 6–12',''],
+ ['sls',1,'Single-leg squat control','Controlled single-leg squat to 90° without the knee caving in.','Around week 12',''],
+ ['quad80',2,'80% quad symmetry','Strength test: surgical leg at least 80% of the healthy leg.','Months 4–5','New athletic gear'],
+ ['run',2,'First return-to-run','Cleared for walk-jog intervals, no swelling the next day.','Months 4–5','New running shoes'],
+ ['jump',2,'Intro to jumping & agility','Two-legged hops, controlled landings, light ladder or cone drills.','Months 5–6',''],
+ ['rts',3,'Passed return-to-sport test','90%+ symmetry on strength and hop tests, confident cutting.','Month 9+','Concert tickets'],
+ ['practice',3,'First non-contact practice','Back with the team for controlled drills.','Months 9–10',''],
+ ['game',3,'Full game clearance','Full medical clearance to compete without restrictions.','Months 9–12','Weekend trip']
+].map(([id,p,t,d,w,r])=>({id,p,t,d,w,r}));
+const IDEAS=[['Pick dinner',3],['Movie night',5],['Skip one chore',5],['Friend sleepover',10],['New nail polish or accessory',8],['Day trip',25]];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={cfg:{},ms:{},entries:[],rewards:[]};
+let db=null,canWrite=true,who='her';
+try{who=localStorage.getItem('acl-who')||'her'}catch(e){}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=ms=>new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const herName=()=>S.cfg.name||'Her';
+
+function notice(t){const n=$('notice');n.textContent=t||'';n.hidden=!t}
+
+/* ---------- derived numbers ---------- */
+function stats(){
+  const done=MS.filter(m=>S.ms[m.id]?.done).length;
+  const ptDays=new Set(S.entries.filter(e=>e.pt).map(e=>e.date));
+  const earned=ptDays.size+done*10;
+  const spent=S.rewards.filter(r=>r.claimed).reduce((a,r)=>a+(+r.cost||0),0);
+  let streak=0;const d=new Date();
+  if(!ptDays.has(today()))d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(ptDays.has(k)){streak++;d.setDate(d.getDate()-1)}else break}
+  return {done,earned,spent,stars:earned-spent,streak};
+}
+
+/* ---------- render ---------- */
+function render(){
+  const st=stats();
+  $('title').textContent=S.cfg.name?S.cfg.name+"'s Comeback":'The Comeback';
+  $('subtitle').textContent=S.cfg.sport?'Every milestone on the road back to '+S.cfg.sport+'.':'Every milestone on the road back, with rewards along the way.';
+  $('whoHer').textContent=herName();
+  document.querySelectorAll('#whoSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===who));
+  if(S.cfg.surgeryDate){const days=Math.floor((Date.now()-new Date(S.cfg.surgeryDate+'T00:00').getTime())/864e5);$('sWeek').textContent=days<0?'soon':days<14?days+' days':'Wk '+(Math.floor(days/7)+1)}else $('sWeek').textContent='–';
+  $('sStars').textContent=st.stars;$('sStreak').textContent=st.streak;$('sDone').textContent=st.done+'/13';
+  const nx=MS.find(m=>!S.ms[m.id]?.done);
+  $('next').innerHTML=nx?'Next stop: <b>'+esc(nx.t)+'</b> <span class="empty">· typical '+esc(nx.w)+'</span>':'<b>Every milestone done. Champion!</b>';
+  drawTrail();
+  $('msList').innerHTML=PH.map((p,pi)=>'<div class="phase" style="--c:'+p.c+'"><h3><span style="color:'+p.c+'">'+p.n+'</span> '+esc(p.t)+' <small>'+p.w+'</small></h3>'+
+    MS.filter(m=>m.p===pi).map(m=>{const s=S.ms[m.id]||{};const rw=s.reward??m.r;
+      return '<div class="ms'+(s.done?' done':'')+'"><button class="chk" data-ms="'+m.id+'" aria-label="'+(s.done?'Undo ':'Mark done: ')+esc(m.t)+'" '+(canWrite?'':'disabled')+'>'+(s.done?'✓':'')+'</button><div><h4>'+esc(m.t)+'</h4><p>'+esc(m.d)+' <span class="empty">Typical: '+esc(m.w)+'</span></p>'+(s.done?'<div class="when">Done '+fmt(s.doneAt)+'</div>':'')+'</div>'+
+      '<div class="rw"><span aria-hidden="true">🎁</span><input data-rw="'+m.id+'" value="'+esc(rw)+'" placeholder="Reward for this one" aria-label="Reward for '+esc(m.t)+'" '+(canWrite?'':'disabled')+'></div></div>'}).join('')+'</div>').join('');
+  $('shop').innerHTML=S.rewards.length?S.rewards.slice().sort((a,b)=>(a.claimed-b.claimed)||(a.cost-b.cost)).map(r=>'<div class="item'+(r.claimed?' got':'')+'"><span class="t">'+esc(r.text)+'</span><span style="display:flex;gap:8px;align-items:center"><span class="cost">'+esc(r.cost)+' ★</span>'+(r.claimed?'<span class="empty">claimed '+fmt(r.claimedAt)+'</span>':'<button class="btn sm" data-claim="'+esc(r._id)+'" '+(st.stars>=r.cost&&canWrite?'':'disabled')+'>Claim</button>')+'<button class="x" data-delr="'+esc(r._id)+'" aria-label="Remove">✕</button></span></div>').join(''):'<p class="empty">No rewards yet. Add one, or tap an idea below.</p>';
+  $('ideas').innerHTML=IDEAS.map(([t,c])=>'<button data-idea="'+esc(t)+'" data-cost="'+c+'">+ '+esc(t)+' ('+c+'★)</button>').join('');
+  $('feed').innerHTML=S.entries.length?S.entries.map(e=>{const nm=e.as==='parent'?'Parent':herName();const col=e.as==='parent'?'var(--p4)':'var(--p1)';
+    const chips=[e.pt?'PT done ★':'',e.bend!=null?'Bend '+e.bend+'°':'',e.pain!=null?'Pain '+e.pain+'/10':'',e.swell?'Swelling: '+e.swell:''].filter(Boolean);
+    return '<div class="entry" style="--who:'+col+'"><div class="meta"><b>'+esc(nm)+'</b><span>'+fmt(e.at)+'</span><button class="x" data-dele="'+esc(e._id)+'">delete</button></div>'+(chips.length?'<div class="chips">'+chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('')+'</div>':'')+(e.text?'<p>'+esc(e.text)+'</p>':'')+'</div>'}).join(''):'<p class="empty">Nothing posted yet. Log today\'s PT or leave her a cheer.</p>';
+  drawSpark();
+}
+
+function drawTrail(){
+  const svg=$('trailSvg');const W=svg.clientWidth||800;
+  const rows=W<560?3:W<900?2:1;const per=Math.ceil(MS.length/rows);const rh=W<560?96:110;const H=rows*rh+30;
+  svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  const pad=28,gap=(W-pad*2)/Math.max(per-1,1);
+  const pts=MS.map((m,i)=>{const r=Math.floor(i/per),k=i%per,col=r%2?per-1-k:k;return {x:pad+col*gap,y:30+r*rh+rh/2-10+Math.sin(i*1.3)*(rh*0.18),m,i}});
+  const nxI=MS.findIndex(m=>!S.ms[m.id]?.done);
+  let out='';
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const c=PH[b.m.p].c;const done=S.ms[b.m.id]?.done;
+    const mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-18;
+    out+='<path d="M'+a.x+' '+a.y+' Q'+mx+' '+(a.y===b.y?my:(a.y+b.y)/2+(a.x===b.x?0:0))+' '+b.x+' '+b.y+'" fill="none" stroke="'+c+'" stroke-width="'+(done?7:4)+'" stroke-linecap="round" '+(done?'':'stroke-dasharray="2 9" opacity=".7"')+'/>'}
+  PH.forEach((p,pi)=>{const f=pts.find(q=>q.m.p===pi);out+='<text x="'+Math.min(Math.max(f.x-10,4),W-80)+'" y="'+(f.y-30)+'" font-size="13" font-weight="800" fill="'+p.c+'">'+p.n+'</text>'});
+  pts.forEach(q=>{const c=PH[q.m.p].c;const done=S.ms[q.m.id]?.done;
+    if(q.i===nxI)out+='<circle class="ring" cx="'+q.x+'" cy="'+q.y+'" r="16" fill="none" stroke="'+c+'" stroke-width="3"/>';
+    out+='<circle cx="'+q.x+'" cy="'+q.y+'" r="15" fill="'+(done?c:'var(--bg)')+'" stroke="'+c+'" stroke-width="3.5"><title>'+esc(q.m.t)+'</title></circle>';
+    out+=done?'<path d="M'+(q.x-6)+' '+q.y+' l4 5 l8 -10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>':'<text x="'+q.x+'" y="'+(q.y+5)+'" text-anchor="middle" font-size="13" font-weight="800" fill="'+c+'" style="stroke:none">'+(q.i+1)+'</text>'});
+  const last=pts[pts.length-1];
+  out+='<g transform="translate('+(last.x)+' '+(last.y-34)+')"><path d="M0 0 v-26" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 -26 l20 6 l-20 6z" fill="var(--gold)"/></g>';
+  svg.innerHTML=out;
+}
+
+function drawSpark(){
+  const svg=$('sparkSvg');const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const pts=S.entries.filter(e=>e.bend!=null).slice().reverse();
+  $('sparkNote').hidden=pts.length>1;
+  if(pts.length<2){svg.innerHTML='';return}
+  const t0=pts[0].at,t1=pts[pts.length-1].at||t0+1,L=34,R=40,T=12,B=18;
+  const x=t=>L+(t-t0)/Math.max(t1-t0,1)*(W-L-R),y=v=>T+(1-Math.min(v,150)/150)*(H-T-B);
+  const d=pts.map((p,i)=>(i?'L':'M')+x(p.at).toFixed(1)+' '+y(p.bend).toFixed(1)).join(' ');
+  const lp=pts[pts.length-1];
+  svg.innerHTML='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(120)+'" y2="'+y(120)+'" stroke="var(--p3)" stroke-dasharray="5 5"/><text x="2" y="'+(y(120)+4)+'" font-size="13" fill="var(--p3)">120°</text>'+
+   '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="var(--line)"/><text x="2" y="'+(y(0)+4)+'" font-size="13" fill="var(--mute)">0°</text>'+
+   '<path d="'+d+'" fill="none" stroke="var(--p1)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'+
+   '<circle cx="'+x(lp.at)+'" cy="'+y(lp.bend)+'" r="5" fill="var(--p1)"/><text x="'+(x(lp.at)+8)+'" y="'+(y(lp.bend)+5)+'" font-size="14" font-weight="800" fill="var(--ink)">'+lp.bend+'°</text>';
+}
+
+/* ---------- confetti + modal ---------- */
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=$('confetti');cv.hidden=false;const ctx=cv.getContext('2d');const dpr=devicePixelRatio||1;
+  cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.scale(dpr,dpr);
+  const cols=['#ff5a5f','#ff9f1c','#16b39f','#4b47e0','#ffc233','#ff7ab6'];
+  const P=Array.from({length:180},()=>({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  const t0=performance.now();
+  const step=t=>{ctx.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);ctx.restore()});
+    if(t-t0<3200)requestAnimationFrame(step);else{ctx.clearRect(0,0,innerWidth,innerHeight);cv.hidden=true}};
+  requestAnimationFrame(step);
+}
+function celebrate(title,body){$('mTitle').textContent=title;$('mBody').textContent=body;$('modal').hidden=false;confetti()}
+$('mClose').onclick=()=>$('modal').hidden=true;
+
+/* ---------- writes ---------- */
+async function safe(fn){if(!db){notice('Saving needs the shared database, which is not available in this view.');return false}
+  try{await fn();return true}catch(e){if(e?.code==='invalid_argument'){canWrite=false;notice('You can view this tracker but not change it. Ask the owner for edit access.');render()}else notice('Could not save just now. Please try again.');return false}}
+
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button,a');if(!b)return;
+  if(b.dataset.ms){const id=b.dataset.ms,m=MS.find(x=>x.id===id),cur={...(S.ms[id]||{})};
+    if(cur.done){if(await safe(()=>db.doc('milestones/'+id).set({...cur,done:false,doneAt:null})))notice('')}
+    else if(await safe(()=>db.doc('milestones/'+id).set({...cur,done:true,doneAt:Date.now(),as:who}))){const rw=cur.reward??m.r;celebrate('Milestone unlocked!',m.t+(rw?' — reward: '+rw:'')+'. +10 stars!')}}
+  else if(b.dataset.claim){const r=S.rewards.find(x=>x._id===b.dataset.claim);if(!r)return;
+    if(stats().stars<r.cost)return;
+    if(await safe(()=>db.doc('rewards/'+r._id).set({text:r.text,cost:r.cost,claimed:true,claimedAt:Date.now(),addedAt:r.addedAt||Date.now()})))celebrate('Reward claimed!',r.text+' — enjoy it!')}
+  else if(b.dataset.delr){if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='sure?';return}await safe(()=>db.doc('rewards/'+b.dataset.delr).delete())}
+  else if(b.dataset.dele){if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='tap again to delete';return}await safe(()=>db.doc('entries/'+b.dataset.dele).delete())}
+  else if(b.dataset.idea){await safe(()=>db.collection('rewards').add({text:b.dataset.idea,cost:+b.dataset.cost,claimed:false,addedAt:Date.now()}))}
+  else if(b.dataset.who){who=b.dataset.who;try{localStorage.setItem('acl-who',who)}catch(e){}render()}
+  else if(b.id==='editSetup'){ev.preventDefault();openSetup()}
+  else if(b.id==='setupCancel'){$('setup').hidden=true}
+});
+document.addEventListener('change',async ev=>{const id=ev.target.dataset?.rw;if(!id)return;const cur={...(S.ms[id]||{})};const v=ev.target.value.trim().slice(0,120);
+  await safe(()=>db.doc('milestones/'+id).set({...cur,reward:v}))});
+
+$('logForm').addEventListener('submit',async ev=>{ev.preventDefault();
+  const num=(el,max)=>{const v=el.value.trim();if(v==='')return null;const n=Math.round(+v);return isFinite(n)?Math.max(0,Math.min(max,n)):null};
+  const e={as:who,at:Date.now(),date:today(),pt:$('lPt').checked,bend:num($('lBend'),160),pain:num($('lPain'),10),swell:$('lSwell').value,text:$('lText').value.trim()};
+  if(!e.pt&&e.bend==null&&e.pain==null&&!e.swell&&!e.text){$('logMsg').textContent='Add something first.';return}
+  const before=stats();$('logBtn').disabled=true;
+  if(await safe(()=>db.collection('entries').add(e))){$('logForm').reset();$('logMsg').textContent='Posted!';
+    setTimeout(()=>{$('logMsg').textContent='';const a=stats();
+      if(a.streak>before.streak&&a.streak%7===0)celebrate(a.streak+'-day streak!','A whole week of PT in a row. Huge.');
+      else if(e.pt&&a.earned>before.earned)confetti()},300)}
+  $('logBtn').disabled=false});
+
+$('shopForm').addEventListener('submit',async ev=>{ev.preventDefault();const t=$('rText').value.trim().slice(0,80),c=Math.max(1,Math.min(500,Math.round(+$('rCost').value)||1));if(!t)return;
+  if(await safe(()=>db.collection('rewards').add({text:t,cost:c,claimed:false,addedAt:Date.now()})))$('rText').value=''});
+
+function openSetup(){$('cfgName').value=S.cfg.name||'';$('cfgDate').value=S.cfg.surgeryDate||'';$('cfgSport').value=S.cfg.sport||'';$('setup').hidden=false;$('cfgName').focus()}
+$('setupForm').addEventListener('submit',async ev=>{ev.preventDefault();
+  const v={name:$('cfgName').value.trim().slice(0,40),surgeryDate:$('cfgDate').value,sport:$('cfgSport').value.trim().slice(0,40)};
+  if(await safe(()=>db.doc('config/main').set(v)))$('setup').hidden=true});
+
+const ro=new ResizeObserver(()=>{drawTrail();drawSpark()});ro.observe($('trail'));ro.observe($('spark'));
+render();
+
+/* ---------- live data ---------- */
+(async()=>{
+  db=await window.claude?.use?.('db')??null;
+  if(!db){notice('Open this tracker on claude.ai while signed in to save progress and share notes.');return}
+  const u=await window.claude.use('user');const cw=await u?.can?.('data.write');if(cw===false){canWrite=false;notice('You can view this tracker but not change it. Ask the owner for edit access.')}
+  let first=0;const timer=setTimeout(()=>notice('Can’t reach saved progress yet. It will appear when the connection comes back.'),10000);
+  const got=s=>{if(!s.metadata.fromCache&&++first>=4){clearTimeout(timer);if(canWrite)notice('')}};
+  const err=e=>{clearTimeout(timer);if(e?.code!=='revoked')notice('Live updates stopped. Reload the page to reconnect.')};
+  db.doc('config/main').onSnapshot(s=>{S.cfg=s.exists?s.data():{};got(s);if(!s.metadata.fromCache&&!s.exists&&canWrite&&$('setup').hidden)openSetup();render()},err);
+  db.collection('milestones').onSnapshot(s=>{S.ms={};s.docs.forEach(d=>S.ms[d.id]=d.data());got(s);render()},err);
+  db.collection('entries').orderBy('at','desc').limit(400).onSnapshot(s=>{S.entries=s.docs.map(d=>({...d.data(),_id:d.id}));got(s);render()},err);
+  db.collection('rewards').onSnapshot(s=>{S.rewards=s.docs.map(d=>({...d.data(),_id:d.id}));got(s);render()},err);
+})();
+}
+</script>
