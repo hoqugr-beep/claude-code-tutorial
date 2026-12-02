@@ -40,3 +40,8 @@ A standalone ACL-recovery tracker (Netlify site `comeback-tracker-k7q2`, site id
    the Drive connector can only move them to the trash, which is the closest available). Only
    upload files that changed. `PRIVATE-access-keys.txt` only when keys change. Never commit the
    private keys to the repo.
+
+## Working with this user
+
+- Do not use the AskUserQuestion pop-up: it fills the chat window with a request the user
+  can't delete. Ask questions as plain text in the reply instead.
