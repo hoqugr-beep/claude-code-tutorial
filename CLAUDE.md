@@ -36,5 +36,7 @@ A standalone ACL-recovery tracker (Netlify site `comeback-tracker-k7q2`, site id
    12YRqLLOWK9Qm-N43IP9OWP9pvrYChBkf; `source/` subfolder 1zqBp4P6FIjdOoYhZHB8tdOec5GxURthu):
    updated instructions PDF (keep it Quinn-safe: no parent link, no reward amounts), README,
    source zip, `source/index.html`, `source/schema.sql`, `source/restore-data.sql` (fresh data
-   export). Upload new versions, then trash the old copies. `PRIVATE-access-keys.txt` only when
-   keys change. Never commit the private keys to the repo.
+   export). Upload new versions, then ALWAYS delete the old copies (standing rule from the user;
+   the Drive connector can only move them to the trash, which is the closest available). Only
+   upload files that changed. `PRIVATE-access-keys.txt` only when keys change. Never commit the
+   private keys to the repo.
