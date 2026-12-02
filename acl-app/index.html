@@ -73,6 +73,11 @@ h2{font-family:Graduate,Archivo,sans-serif;font-weight:400;font-size:24px;margin
 .queue{border:3px solid var(--gold);border-radius:18px;padding:16px 18px;margin-bottom:30px}
 .queue .q{padding:10px 0;border-top:1px solid var(--line)}
 .queue .q:first-of-type{border-top:0}
+.queue.pay{border-color:var(--turf)}
+.paid{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px;background:var(--turf);color:#fff;margin-left:6px}
+.owed{display:inline-flex;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px;border:2px dashed var(--line);color:var(--mute);margin-left:6px}
+.tally{margin:10px 2px 0;font-size:15px;color:var(--mute)}
+.tally b{color:var(--ink)}
 textarea,input,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 textarea:focus,input:focus,select:focus{outline:none;border-color:var(--turf)}
@@ -137,9 +142,11 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
 <main class="pad"><div class="wrap cols">
   <section>
     <div class="queue" id="queue" hidden><h2>Needs your OK</h2><div id="queueList"></div></div>
+    <div class="queue pay" id="payBox" hidden><h2>Rewards to pay</h2><div id="payList"></div></div>
     <div class="block">
       <h2>Today</h2>
       <button class="ptbtn" id="ptBtn"><span class="tick" id="ptTick"></span><span><strong id="ptTitle">Did my PT today</strong><small id="ptSub">Tap when the home exercises are done</small></span></button>
+      <p class="tally" id="tally" hidden></p>
     </div>
     <div class="block">
       <h2>Up next</h2>
@@ -243,6 +250,14 @@ function render(){
   const pend=S.milestones.filter(m=>m.status==='claimed');
   $('queue').hidden=!(role==='parent'&&pend.length);
   $('queueList').innerHTML=pend.map(m=>'<div class="q"><strong>'+esc(m.title)+'</strong><div class="small">'+esc(her())+' says she did it · '+mdT(m.claimed_at)+(m.reward?' · reward: '+esc(m.reward):' · no reward set')+'</div><div class="btns" style="margin-top:8px"><button class="btn" data-approve="'+esc(m.id)+'">Approve &amp; unlock</button><button class="btn alt" data-unclaim="'+esc(m.id)+'">Not yet</button></div></div>').join('');
+  // rewards to pay (parent) + tally (both)
+  const won=S.milestones.filter(m=>m.status==='approved'&&m.reward),owed=won.filter(m=>!m.paid_at),paidL=won.filter(m=>m.paid_at);
+  const cash=a=>a.reduce((t,m)=>{const x=/^\$\s?(\d+(?:\.\d+)?)/.exec(m.reward||'');return t+(x?+x[1]:0)},0);
+  const fmtR=a=>{const c=cash(a),n=a.filter(m=>!/^\$\s?\d/.test(m.reward||'')).length;return [c?'$'+c:'',n?n+(n>1?' treats':' treat'):''].filter(Boolean).join(' + ')||'0'};
+  $('payBox').hidden=!(role==='parent'&&owed.length);
+  $('payList').innerHTML=owed.map(m=>'<div class="q"><strong>'+esc(m.reward)+'</strong><div class="small">'+esc(m.title)+' · unlocked '+mdT(m.approved_at)+'</div><div class="btns" style="margin-top:8px"><button class="btn" data-paid="'+esc(m.id)+'">Mark paid</button></div></div>').join('');
+  $('tally').hidden=!won.length;
+  $('tally').innerHTML=role==='parent'?'Paid so far: <b>'+fmtR(paidL)+'</b> · still to pay: <b>'+fmtR(owed)+'</b>':'Rewards paid: <b>'+fmtR(paidL)+'</b>'+(owed.length?' · on the way: <b>'+fmtR(owed)+'</b>':'');
   // today
   const did=S.entries.some(e=>e.pt&&e.day===key(new Date()));
   $('ptBtn').classList.toggle('done',did);$('ptTick').textContent=did?'✓':'';
@@ -262,10 +277,12 @@ function render(){
   drawField();
 }
 function rewardTag(m){
-  if(role==='parent')return m.reward?'<span class="prize">🎁 '+esc(m.reward)+'</span>':'<span class="mystery">No secret reward yet</span>';
-  if(m.status==='approved'&&m.reward)return '<span class="prize">🎁 '+esc(m.reward)+'</span>';
+  if(role==='parent')return m.reward?'<span class="prize">🎁 '+esc(m.reward)+'</span>'+(m.status==='approved'?paidTag(m):''):'<span class="mystery">No secret reward yet</span>';
+  if(m.status==='approved'&&m.reward)return '<span class="prize">🎁 '+esc(m.reward)+'</span>'+paidTag(m);
   return m.has_reward?'<span class="mystery">🔒 Mystery reward</span>':'';
 }
+function paidTag(m){return m.paid_at?'<span class="paid">✓ Paid '+mdT(m.paid_at)+'</span>':'<span class="owed">'+(role==='parent'?'Not paid yet':'On the way')+'</span>'}
+function payBtn(m){if(role!=='parent'||m.status!=='approved'||!m.reward)return '';return m.paid_at?'<button class="btn alt" data-unpaid="'+esc(m.id)+'">Undo paid</button>':'<button class="btn" data-paid="'+esc(m.id)+'">Mark paid</button>'}
 function actions(m){
   if(m.kind==='date'&&m.status!=='approved')return '<span class="small">Unlocks by itself on '+md(m.target_date)+'</span>';
   if(role==='kid'){if(m.status==='open')return '<button class="btn'+(m.id==='umass'?' big':'')+'" data-claim="'+esc(m.id)+'">I did it!</button>';if(m.status==='claimed')return '<button class="btn alt" data-unclaim="'+esc(m.id)+'">Undo</button>';return ''}
@@ -357,7 +374,7 @@ function openSpot(id){
   const st=m.status,isDate=m.kind==='date',when=st==='approved'?'Unlocked '+mdT(m.approved_at):st==='claimed'?'Waiting for a parent’s OK':isDate?'Unlocks on '+md(m.target_date)+' ('+daysTo(m.target_date)+' days)':usually(m);
   $('sheet').className='sheet';
   $('sheet').innerHTML='<div class="grab"></div><div class="when" style="color:'+(m.id==='umass'||m.kind==='date'?'var(--maroon)':'var(--turf)')+'">'+when+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(m.descr||'')+'</p>'+rewardTag(m)+
-   (role==='parent'?'<div style="margin-top:14px"><label for="rwIn">Secret reward (she can’t see this until it unlocks)</label><input id="rwIn" maxlength="200" value="'+esc(m.reward||'')+'" placeholder="e.g. new stick, concert tickets"><div class="btns"><button class="btn alt" data-savereward="'+esc(m.id)+'">Save reward</button>'+actions(m)+(m.id.startsWith('c')?'<button class="x" data-delms="'+esc(m.id)+'">remove</button>':'')+'</div></div>':'<div class="btns">'+actions(m)+'</div>')+
+   (role==='parent'?'<div style="margin-top:14px"><label for="rwIn">Secret reward (she can’t see this until it unlocks)</label><input id="rwIn" maxlength="200" value="'+esc(m.reward||'')+'" placeholder="e.g. new stick, concert tickets"><div class="btns"><button class="btn alt" data-savereward="'+esc(m.id)+'">Save reward</button>'+payBtn(m)+actions(m)+(m.id.startsWith('c')?'<button class="x" data-delms="'+esc(m.id)+'">remove</button>':'')+'</div></div>':'<div class="btns">'+actions(m)+'</div>')+
    '<div class="btns"><button class="btn alt" data-close="1">Close</button></div>';
   $('scrim').hidden=false;
 }
@@ -370,12 +387,20 @@ $('field').addEventListener('click',e=>{const g=e.target.closest('[data-spot]');
 /* ---------- celebrations ---------- */
 function revealNext(){
   if(role!=='kid'||celebrating)return;
-  const m=S.milestones.find(x=>x.status==='approved'&&!x.seen);if(!m)return;
+  const m=S.milestones.find(x=>x.status==='approved'&&!x.seen);
+  if(!m){const pm=S.milestones.find(x=>x.status==='approved'&&x.seen&&x.paid_at&&!x.paid_seen);if(pm)paidReveal(pm);return}
   celebrating=true;closeSheet();const fin=m.id==='umass';
   $('sheet').className='sheet cele'+(fin?' fin':'');
   $('sheet').innerHTML='<div class="v">'+(fin?'UMass bound!':m.id==='bday18'?'Happy 18th!':'Unlocked!')+'</div><h3>'+esc(m.title)+'</h3>'+(m.reward?'<div class="prize">🎁 '+esc(m.reward)+'</div>':'')+'<div class="btns" style="justify-content:center"><button class="btn'+(fin?' big':'')+'" id="yay">Yay!</button></div>';
   $('scrim').hidden=false;$('yay').focus();confetti(fin);
   $('yay').onclick=async()=>{$('scrim').hidden=true;try{await rpc('mark_seen',{p_id:m.id})}catch(e){}celebrating=false;await load()};
+}
+function paidReveal(m){
+  celebrating=true;closeSheet();
+  $('sheet').className='sheet cele';
+  $('sheet').innerHTML='<div class="v">Paid!</div><div class="prize">💵 '+esc(m.reward)+'</div><h3 style="margin-top:10px">for '+esc(m.title)+'</h3><p>Paid '+mdT(m.paid_at)+'. Nice work, '+esc(her())+'.</p><div class="btns" style="justify-content:center"><button class="btn" id="yay">Got it!</button></div>';
+  $('scrim').hidden=false;$('yay').focus();confetti(false);
+  $('yay').onclick=async()=>{$('scrim').hidden=true;try{await rpc('mark_paid_seen',{p_id:m.id})}catch(e){}celebrating=false;await load()};
 }
 function confetti(fin){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -404,6 +429,8 @@ document.addEventListener('click',async e=>{
   else if(d.approve){const m=S.milestones.find(x=>x.id===d.approve);if(await act('approve_milestone',{p_id:d.approve})){closeSheet();confetti(m?.id==='umass');notice('Unlocked. '+her()+' gets the reveal next time she opens the app.')}}
   else if(d.unclaim)await act('unclaim_milestone',{p_id:d.unclaim});
   else if(d.reopen){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}await act('reopen_milestone',{p_id:d.reopen})}
+  else if(d.paid){if(await act('mark_paid',{p_id:d.paid})){confetti(false);notice('Marked paid. '+her()+' will see it the next time she opens the app.')}}
+  else if(d.unpaid){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}await act('unmark_paid',{p_id:d.unpaid})}
   else if(d.savereward){if(await act('set_reward',{p_id:d.savereward,p_reward:$('rwIn').value}))notice('Secret reward saved.')}
   else if(d.delms){if(d.sure!=='1'){d.sure='1';b.textContent='tap again to remove';return}if(await act('delete_milestone',{p_id:d.delms}))closeSheet()}
   else if(d.dele){if(d.sure!=='1'){d.sure='1';b.textContent='tap again to delete';return}await act('delete_entry',{p_id:+d.dele})}
