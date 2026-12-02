@@ -23,3 +23,18 @@ The skill is installed at `.claude/skills/task-observer/`. Load its
 `references/` files on demand rather than up front. Do not chain its
 activation through another skill — a broken chain silences all observation
 activity.
+
+## Quinn's Comeback app (`acl-app/`)
+
+A standalone ACL-recovery tracker (Netlify site `comeback-tracker-k7q2`, site id
+611a94df-ea7a-4fa0-a258-db2ba3c8db6f; Supabase project `acl-comeback`, ref cecfxssvnilpffismajp).
+
+**Standing rule (from the user): after ANY change to the app, always refresh to the latest:**
+1. Deploy to Netlify (deploy-site, run with `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`).
+2. Commit and push `acl-app/`.
+3. Refresh the Google Drive backup in **CapeSI › Apps › Quinn's Comeback** (folder id
+   12YRqLLOWK9Qm-N43IP9OWP9pvrYChBkf; `source/` subfolder 1zqBp4P6FIjdOoYhZHB8tdOec5GxURthu):
+   updated instructions PDF (keep it Quinn-safe: no parent link, no reward amounts), README,
+   source zip, `source/index.html`, `source/schema.sql`, `source/restore-data.sql` (fresh data
+   export). Upload new versions, then trash the old copies. `PRIVATE-access-keys.txt` only when
+   keys change. Never commit the private keys to the repo.
