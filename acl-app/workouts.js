@@ -75,6 +75,8 @@ window.kneeTag='Left knee: per PT recommendation';
 window.kneePT='Left knee: refer to your PT’s instructions';
 /* "Show me" demo videos (YouTube IDs), each found via web search and matched by title; non-knee exercises only. */
 const VIDEOS=[
+ [/chin-up hold|flexed-arm hang/i,'QXVQfPFmbSI'],[/healthy-leg calf raise/i,'qPd73snQfUs'],[/upper-back and shoulder mobility/i,'PFLtLM-2VjU'],
+ [/towel squeeze|farmer holds/i,'lEdg2q-EVxw'],[/anti-rotation core/i,'TTSOBYgV1SE'],
  [/pull-apart/i,'smSSXITNpCI'],[/band rows?\b|seated band rows/i,'3DzjYvsAU8Y'],[/shoulder press|overhead press/i,'qEwKCR5JCog'],
  [/chest press|bench press/i,'VmB1G1K7v94'],[/triceps extension/i,'YbX7Wd8jQ-Q'],[/pushdown/i,'qjPN6ElNqpc'],
  [/rotational throw/i,'2IBj2r0wd0Y'],[/scoop toss/i,'mxf1D3NtxMo'],[/chest pass/i,'R7JHUIIS-s4'],
