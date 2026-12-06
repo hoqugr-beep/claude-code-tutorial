@@ -72,10 +72,24 @@ const KNEE=/squat|lunge|step-up|wall sit|bridge|hamstring|nordic|jump|hop|bound|
 const CLEAN=s=>s.replace(/\s*\((?:if cleared|PT-cleared|cleared|PT-cleared only|as cleared|only if cleared to stand without the brace|cleared athletes only)\)/gi,'')
   .replace(/,\s*(?:if cleared|cleared athletes only)/gi,'').replace(/\s+per PT recommendation/gi,'').replace(/\s+as your PT plan says/gi,'').replace(/\s*\(PT\)/g,'').replace(/,?\s*only if your PT cleared it/gi,'').trim();
 window.kneeTag='Left knee: per PT recommendation';
+window.kneePT='Left knee: refer to your PT’s instructions';
+/* "Show me" demo videos (YouTube IDs), each found via web search and matched by title; non-knee exercises only. */
+const VIDEOS=[
+ [/pull-apart/i,'smSSXITNpCI'],[/band rows?\b|seated band rows/i,'3DzjYvsAU8Y'],[/shoulder press|overhead press/i,'qEwKCR5JCog'],
+ [/chest press|bench press/i,'VmB1G1K7v94'],[/triceps extension/i,'YbX7Wd8jQ-Q'],[/pushdown/i,'qjPN6ElNqpc'],
+ [/rotational throw/i,'2IBj2r0wd0Y'],[/scoop toss/i,'mxf1D3NtxMo'],[/chest pass/i,'R7JHUIIS-s4'],
+ [/dead bug/i,'xtTIb6dC-vI'],[/shoulder taps/i,'gKA5LBy7WAI'],[/side plank/i,'bZoR_VhMaUs'],[/plank/i,'wCBOqf-HrTI'],
+ [/clamshell/i,'t0ASA5CxgKI'],[/side-lying hip|sidelying hip/i,'UmmBtOG2N_s'],[/dumbbell row|^rows$/i,'PgpQ4-jHiq4'],
+ [/woodchop/i,'2AvO-FyLiEY'],[/face pull/i,'PYj77in44ms'],[/biceps curl/i,'DYZCkmHNyQk'],[/curl-up/i,'I_drRVYlHbc'],
+ [/pallof|anti-rotation press/i,'TTSOBYgV1SE'],[/hollow/i,'0yPin8hSc8o'],[/push-ups?/i,'yAbg3_pJKvw'],[/bench dips/i,'0326dy_-CzM'],
+ [/pulldown/i,'RTNmVfnRitA'],[/assisted pull-ups?/i,'4yE-XGDWJPg'],[/pull-ups?/i,'6zyx46Vpato'],[/wall ball|stick work/i,'qD-VTfZ-i8s']];
+const OBVIOUS=/bike|swim|spin|brisk walk|easy walk|cool-down walk/i;
 window.workoutFor=function(day,surgery){
   const n=Math.round((d(day)-d(surgery||'2026-11-13'))/864e5);
   const pi=P.findIndex(p=>n<=p.upTo),ph=P[pi<0?P.length-1:pi],wd=d(day).getDay(),w=W[pi<0?P.length-1:pi][wd];
-  const tag=b=>[CLEAN(b[0]),b[1],(KNEE.test(b[0])||/carry|prevention|push press|standing still/i.test(b[0]))&&!/woodchop|healthy-leg|stretch|breathing/i.test(b[0])];
+  const tag=b=>{const name=CLEAN(b[0]),knee=(KNEE.test(b[0])||/carry|prevention|push press|standing still|standing hip abduction/i.test(b[0]))&&!/woodchop|healthy-leg|stretch|breathing/i.test(b[0]);
+    const v=knee?null:(VIDEOS.find(x=>x[0].test(name))||[])[1]||null;
+    return [name,b[1],knee?(OBVIOUS.test(name)?'obvious':'pt'):false,v];};
   return {phase:ph.name,when:ph.when,note:ph.note,title:CLEAN(w.t),minutes:w.m,
     blocks:(wd===0?[]:WU[pi<0?P.length-1:pi]).concat(w.b).concat(wd===0?[]:CD).map(tag),wu:wd===0?0:WU[pi<0?P.length-1:pi].length,week:Math.floor(n/7)+1,rest:wd===0};
 };
