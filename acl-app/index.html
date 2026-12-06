@@ -466,9 +466,24 @@ function star(cx,cy,R,r){let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math
 
 /* ---------- sheet: one milestone ---------- */
 /* ---------- workouts ---------- */
-const welcomeCard=()=>'<div class="welcome" role="img" aria-label="Day 1 welcome: UMass is waiting. We can’t wait to see what you can do!">'+
+/* Sunday UMass card: Day 1 message first, then a rotating weekly message (original lines, no attribution). */
+const UMSG=[['UMass is waiting.<br>We can’t wait to see what you can do!','Every workout from here is a step back onto the field.'],
+ ['New week. Same goal.<br>Maroon and gold.','Show up for the small stuff. It adds up fast.'],
+ ['Amherst is getting closer.','Every rep this week is a rep toward signing day.'],
+ ['Built for UMass.','Strong, patient, relentless. That’s the comeback.'],
+ ['One week stronger.','Look back at last Sunday. You’ve already moved forward.'],
+ ['The Minutewomen need you healthy.','Trust the plan. Trust your PT. Trust yourself.'],
+ ['Fresh week, fresh start.','Win Monday, and the rest of the week follows.'],
+ ['Your spot is waiting.','Nobody can do this part for you. And you’re doing it.'],
+ ['Keep stacking weeks.','Champions are built when nobody is watching.'],
+ ['UMass Lacrosse.<br>That’s the finish line.','Seven days, seven chances to get better.'],
+ ['Head down. Work in.','The comeback is happening one week at a time.'],
+ ['Stronger than last week.','Every workout is a deposit. Signing day is the payout.'],
+ ['Eyes on Amherst.','Do the work today that future you will thank you for.']];
+const welcomeCard=(day)=>{const wk=day?Math.max(0,Math.round((D(day)-D(WORKOUT_RANGE.start))/864e5/7)):0,m=wk===0?UMSG[0]:UMSG[1+(wk-1)%(UMSG.length-1)],lab=wk===0?'DAY 1':'WEEK '+workoutFor(day,S.settings?.surgery_date).week;
+  return '<div class="welcome" role="img" aria-label="'+esc(m[0].replace('<br>',' ')+' '+m[1])+'">'+
   ['8%;top:14%','86%;top:10%','14%;top:72%','80%;top:66%','50%;top:6%'].map((p,i)=>'<span class="sp" style="left:'+p+';animation-delay:'+(i*.35)+'s">✦</span>').join('')+
-  '<img src="umass-logo.webp" alt=""><div class="w1">DAY 1 · '+esc(her()).toUpperCase()+'’S COMEBACK</div><div class="w2">UMass is waiting.<br>We can’t wait to see what you can do!</div><div class="w3">Every workout from here is a step back onto the field.</div></div>';
+  '<img src="umass-logo.webp" alt=""><div class="w1">'+lab+' · '+esc(her()).toUpperCase()+'’S COMEBACK</div><div class="w2">'+m[0]+'</div><div class="w3">'+m[1]+'</div></div>'};
 const SVG=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const KIND=[ // by weekday, 0 = Sunday
  {k:'rest', c:'#7d8a84',n:'Recovery',  i:SVG('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')},
@@ -511,7 +526,7 @@ function openWorkout(day){
   $('sheet').className='sheet';$('sheet').style.setProperty('--k',kd.c);
   $('sheet').innerHTML='<div class="wkhero"><div class="big">'+kd.i+'</div><div class="date">'+D(day).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' · Week '+w.week+'</div><h3>'+esc(w.title)+'</h3><div class="meta">'+kd.n+' · about '+w.minutes+' min</div></div>'+
    '<div class="phasebar">'+PH.map((x,i)=>'<span class="'+(i<pi?'past':i===pi?'now':'')+'"></span>').join('')+'</div><div class="phaselbl"><span>Phase '+(pi+1)+' of 5: <b>'+esc(w.phase)+'</b></span><span>'+esc(w.when)+'</span></div>'+
-   (day===WORKOUT_RANGE.start?welcomeCard():'')+qweekCard(day)+
+   (D(day).getDay()===0?welcomeCard(day):'')+qweekCard(day)+
    '<ul class="wklist">'+w.blocks.map((b,i)=>'<li class="'+(i<nWU?'wu':i===w.blocks.length-1&&!w.rest?'cd':'')+'"><span>'+esc(b[0])+(b[2]?'<em class="knee">'+esc(b[2]==='pt'?kneePT:kneeTag)+'</em>':'')+(b[3]?'<a class="showme" href="https://www.youtube.com/watch?v='+encodeURIComponent(b[3])+'" target="_blank" rel="noopener noreferrer">▶ Show me</a>':'')+'</span><span class="dose">'+esc(b[1])+'</span></li>').join('')+'</ul>'+
    '<p class="small" style="margin-top:10px">'+esc(w.note)+' If something hurts or the left knee swells, stop and check with your PT.</p>'+
    (lg?.done?'<div class="prize" style="margin:6px 0">✓ Done '+mdT(lg.done_at)+'</div>':'')+

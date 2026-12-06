@@ -89,7 +89,7 @@ const OBVIOUS=/bike|swim|spin|brisk walk|easy walk|cool-down walk/i;
 window.workoutFor=function(day,surgery){
   const n=Math.round((d(day)-d(surgery||'2026-11-13'))/864e5);
   const pi=P.findIndex(p=>n<=p.upTo),ph=P[pi<0?P.length-1:pi],wd=d(day).getDay(),w=W[pi<0?P.length-1:pi][wd];
-  const tag=b=>{const name=CLEAN(b[0]),knee=(KNEE.test(b[0])||/carry|prevention|push press|standing still|standing hip abduction/i.test(b[0]))&&!/woodchop|healthy-leg|stretch|breathing/i.test(b[0]);
+  const tag=b=>{const name=CLEAN(b[0]),knee=(KNEE.test(b[0])||/carry|prevention|push press|standing still|standing hip abduction|lying leg raise|hip and ankle mobility|foam roll: upper back, hips, calves|easy spin/i.test(b[0]))&&!/woodchop|healthy-leg|stretch|breathing/i.test(b[0]);
     const v=knee?null:(VIDEOS.find(x=>x[0].test(name))||[])[1]||null;
     return [name,b[1],knee?(OBVIOUS.test(name)?'obvious':'pt'):false,v];};
   return {phase:ph.name,when:ph.when,note:ph.note,title:CLEAN(w.t),minutes:w.m,
