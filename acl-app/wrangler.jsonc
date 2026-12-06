@@ -1,0 +1,9 @@
+{
+  // Cloudflare copy of Quinn's Comeback. Build then deploy, from this folder:
+  //   node cloudflare/build.mjs && npx wrangler deploy
+  "name": "quinns-comeback",
+  "main": "cloudflare/dist/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false
+}
