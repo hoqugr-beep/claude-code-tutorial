@@ -4,19 +4,19 @@
 (function(){
 const P=[ // phase windows in days since surgery
  {upTo:42,  name:'Protect & activate', when:'Weeks 3–6',
-  note:'Train like the D1 athlete you are everywhere the knee is safe: upper body, core, hips and stick skills. Knee work is only what your PT prescribed. Wear the brace if you were told to, and stop anything that causes knee pain or swelling.'},
+  note:'Train like the D1 athlete you are everywhere the knee is safe: upper body, core, hips and stick skills. Left-knee work is only what your PT recommends. Wear the brace if you were told to, and stop anything that causes left-knee pain or swelling.'},
  {upTo:84,  name:'Rebuild', when:'Weeks 7–12',
-  note:'More leg work as your PT clears it. Slow, smooth, pain-free reps. Knee stays in line with your second toe.'},
+  note:'More leg work, per PT recommendation. Slow, smooth, pain-free reps. Left knee stays in line with your second toe.'},
  {upTo:182, name:'Strength', when:'Months 3–6',
-  note:'D1 strength block. Heavy, clean reps; no knee caving in. Only add weight when the last reps still look clean.'},
+  note:'D1 strength block. Heavy, clean reps; no knee caving in, especially the left. Only add weight when the last reps still look clean.'},
  {upTo:273, name:'Power & running', when:'Months 6–9',
-  note:'Running, jumping and cutting only after your PT clears each one. Land soft, knees over toes.'},
+  note:'Running, jumping and cutting per PT recommendation, one step at a time. Land soft, knees over toes.'},
  {upTo:9999,name:'Return to sport', when:'Months 9–12',
   note:'Getting game-ready for D1 lacrosse: game-speed conditioning, cutting and injury prevention. Keep doing the warm-up before every session, all season.'}];
 
 const WU=[ // warm-ups per phase
  [['Arm circles + band pull-aparts','2 min'],['PT activation: quad sets + ankle pumps','2 × 10']],
- [['Easy stationary bike (if cleared)','5 min'],['Band pull-aparts + glute bridges','2 × 10']],
+ [['Stationary bike per PT recommendation','5 min'],['Band pull-aparts + glute bridges','2 × 10']],
  [['Bike or brisk walk','5 min'],['Leg swings, band walks, glute bridges','1 round']],
  [['Dynamic warm-up: skips, lunges, leg swings','8 min'],['Band walks + single-leg balance','1 round']],
  [['Injury-prevention warm-up: jog, skips, lunges, planks, balance','10 min']]];
@@ -26,18 +26,18 @@ const CD=[['Cool-down: stretch + 2 min slow breathing','5 min']];
 const W=[
  [ // ---- Protect & activate (weeks 3–6)
   {t:'Recovery day',m:30,b:[['Your PT home exercises','as prescribed'],['Ice + elevate if the knee is swollen','15 min'],['Upper-body + healthy-side stretches','10 min'],['Write down one win from this week','2 min']]},
-  {t:'Upper body push + core',m:45,b:[['Seated dumbbell shoulder press','4 × 8'],['Dumbbell chest press (bench or floor)','4 × 8'],['Seated overhead triceps extension','3 × 12'],['Seated med-ball rotational throws (shooting power)','3 × 8/side'],['Dead bug (healthy-leg reach only if needed)','3 × 8/side'],['Side-lying hip lifts (both sides)','3 × 12'],['Wall plank or forearm plank if comfortable','3 × 20 s']]},
-  {t:'Hips + PT program',m:35,b:[['PT program: quad sets, straight-leg raises, heel slides','as prescribed'],['Double-leg glute bridge (pain-free range)','3 × 10'],['Clamshells','3 × 12/side'],['Calf raises holding the counter','3 × 12'],['Seated band rows','3 × 12'],['Stationary bike, easy, only if your PT cleared it','10 min']]},
+  {t:'Upper body push + core',m:45,b:[['Seated dumbbell shoulder press','4 × 8'],['Dumbbell chest press (bench or floor)','4 × 8'],['Seated overhead triceps extension','3 × 12'],['Seated med-ball rotational throws (shooting power)','3 × 8/side'],['Dead bug (healthy-leg reach only if needed)','3 × 8/side'],['Wall plank or forearm plank if comfortable','3 × 20 s'],['Stationary bike per PT recommendation','10–15 min']]},
+  {t:'Hips + PT program',m:35,b:[['PT program: quad sets, straight-leg raises, heel slides','as prescribed'],['Double-leg glute bridge (pain-free range)','3 × 10'],['Clamshells','3 × 12/side'],['Calf raises holding the counter','3 × 12'],['Seated band rows','3 × 12'],['Stationary bike per PT recommendation','10–20 min']]},
   {t:'Upper body pull + core',m:45,b:[['Single-arm dumbbell row (bench supported)','4 × 8/side'],['Seated band woodchops (high to low)','3 × 10/side'],['Grip: seated farmer holds or towel squeezes','3 × 30 s'],['Band face pulls','3 × 12'],['Seated biceps curls','3 × 12'],['Band pull-aparts','3 × 15'],['Seated Pallof press','3 × 10/side'],['Curl-ups','3 × 12']]},
-  {t:'Upper-body conditioning',m:30,b:[['Seated circuit: punches, band rows, overhead press, band pull-aparts','30 s on / 30 s off × 10'],['Healthy-leg calf raises','3 × 15'],['PT straight-leg raises','as prescribed'],['Side-lying hip abduction','3 × 12/side']]},
-  {t:'Full-body circuit (seated & supported)',m:40,b:[['3 rounds: dumbbell press × 10, row × 10, dead bug × 8/side, side-lying hip lift × 12, band pull-apart × 15','3 rounds'],['PT program','as prescribed'],['Seated med-ball or ball tosses against a wall','3 × 20']]},
+  {t:'Upper-body conditioning + bike',m:40,b:[['Stationary bike per PT recommendation','10–20 min'],['Seated circuit: punches, band rows, overhead press, band pull-aparts','30 s on / 30 s off × 10'],['Healthy-leg calf raises','3 × 15'],['PT straight-leg raises','as prescribed'],['Side-lying hip abduction','3 × 12/side']]},
+  {t:'Full-body circuit (seated & supported)',m:40,b:[['3 rounds: dumbbell press × 10, row × 10, dead bug × 8/side, side-lying hip lift × 12, band pull-apart × 15','3 rounds'],['PT program','as prescribed'],['Stationary bike per PT recommendation','10–15 min']]},
   {t:'Mobility + stick skills',m:40,b:[['Seated stick work: cradling, quick-stick passes against a wall, both hands (extra off-hand reps)','15 min'],['Upper-back and shoulder mobility','8 min'],['Heel slides (PT)','as prescribed'],['Watch 10 min of game film: pick one thing to learn','10 min']]}],
  [ // ---- Rebuild (weeks 7–12)
   {t:'Recovery day',m:30,b:[['Easy walk or bike','15 min'],['Foam roll: upper back, hips, calves','8 min'],['Write down one win from this week','2 min']]},
   {t:'Upper body push + core',m:40,b:[['Dumbbell bench press','3 × 10'],['Push-ups (incline if needed)','3 × 8–12'],['Standing dumbbell shoulder press','3 × 10'],['Bench dips','3 × 10'],['Front plank','3 × 30 s'],['Side plank','3 × 20 s/side']]},
-  {t:'Legs (PT-cleared) + bike',m:40,b:[['Stationary bike, steady','15 min'],['Mini squats to a comfortable depth','3 × 12'],['Glute bridges','3 × 12'],['Banded standing hip abduction','3 × 12/side'],['Calf raises','3 × 15'],['Low step-ups (4–6 in), if cleared','3 × 8/side']]},
+  {t:'Legs (PT-cleared) + bike',m:40,b:[['Stationary bike per PT recommendation','15–20 min'],['Mini squats to a comfortable depth','3 × 12'],['Glute bridges','3 × 12'],['Banded standing hip abduction','3 × 12/side'],['Calf raises','3 × 15'],['Low step-ups (4–6 in), if cleared','3 × 8/side']]},
   {t:'Upper body pull + core',m:40,b:[['Lat pulldown or band pulldown','3 × 10'],['Dumbbell row','3 × 10/side'],['Face pulls','3 × 12'],['Biceps curls','3 × 12'],['Dead bug','3 × 10/side'],['Standing Pallof press','3 × 10/side'],['Band woodchops','3 × 10/side']]},
-  {t:'Legs + conditioning',m:35,b:[['Bike intervals: 30 s faster / 60 s easy','× 8'],['Wall sit to a comfortable depth','3 × 20–30 s'],['Hamstring curls (band or ball), if cleared','3 × 10'],['Single-leg balance, each leg','3 × 30 s']]},
+  {t:'Legs + conditioning',m:35,b:[['Stationary bike intervals per PT recommendation (e.g. 30 s faster / 60 s easy)','× 8'],['Wall sit to a comfortable depth','3 × 20–30 s'],['Hamstring curls (band or ball), if cleared','3 × 10'],['Single-leg balance, each leg','3 × 30 s']]},
   {t:'Full-body circuit',m:40,b:[['3 rounds: box squat to bench × 10, push-ups × 10, dumbbell row × 10/side, glute bridge × 12, plank 30 s, bird dog × 8/side','3 rounds']]},
   {t:'Mobility + wall ball',m:30,b:[['Wall ball standing still, no stepping, both hands (only if cleared to stand without the brace)','15 min'],['Hip and ankle mobility','10 min'],['Core: hollow hold','3 × 20 s']]}],
  [ // ---- Strength (months 3–6)
@@ -68,11 +68,16 @@ const W=[
 const START='2026-12-06',END='2027-12-01';
 function d(s){return new Date(String(s).slice(0,10)+'T12:00:00')}
 window.WORKOUT_RANGE={start:START,end:END};
+const KNEE=/squat|lunge|step-up|wall sit|bridge|hamstring|nordic|jump|hop|bound|landing|run|sprint|jog|shuttle|cut|agility|ladder|decel|bike|balance|heel slide|quad set|straight-leg|PT program|PT activation|PT home|dodg|practice|deadlift|calf raise|hip thrust|walk|copenhagen|clean|shooting on the move|thrust/i;
+const CLEAN=s=>s.replace(/\s*\((?:if cleared|PT-cleared|cleared|PT-cleared only|as cleared|only if cleared to stand without the brace|cleared athletes only)\)/gi,'')
+  .replace(/,\s*(?:if cleared|cleared athletes only)/gi,'').replace(/\s+per PT recommendation/gi,'').replace(/\s+as your PT plan says/gi,'').replace(/\s*\(PT\)/g,'').replace(/,?\s*only if your PT cleared it/gi,'').trim();
+window.kneeTag='Left knee: per PT recommendation';
 window.workoutFor=function(day,surgery){
   const n=Math.round((d(day)-d(surgery||'2026-11-13'))/864e5);
   const pi=P.findIndex(p=>n<=p.upTo),ph=P[pi<0?P.length-1:pi],wd=d(day).getDay(),w=W[pi<0?P.length-1:pi][wd];
-  return {phase:ph.name,when:ph.when,note:ph.note,title:w.t,minutes:w.m,
-    blocks:(wd===0?[]:WU[pi<0?P.length-1:pi]).concat(w.b).concat(wd===0?[]:CD),wu:wd===0?0:WU[pi<0?P.length-1:pi].length,week:Math.floor(n/7)+1,rest:wd===0};
+  const tag=b=>[CLEAN(b[0]),b[1],(KNEE.test(b[0])||/carry|prevention|push press|standing still/i.test(b[0]))&&!/woodchop|healthy-leg|stretch|breathing/i.test(b[0])];
+  return {phase:ph.name,when:ph.when,note:ph.note,title:CLEAN(w.t),minutes:w.m,
+    blocks:(wd===0?[]:WU[pi<0?P.length-1:pi]).concat(w.b).concat(wd===0?[]:CD).map(tag),wu:wd===0?0:WU[pi<0?P.length-1:pi].length,week:Math.floor(n/7)+1,rest:wd===0};
 };
 
 /* Rewards for finishing a workout. Most are original affirmations (no author).
