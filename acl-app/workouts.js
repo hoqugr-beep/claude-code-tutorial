@@ -95,7 +95,7 @@ window.workoutFor=function(day,surgery){
 };
 
 /* Rewards for finishing a workout. Most are original affirmations (no author).
-   The few attributed lines are ones we're confident about; verify any you plan to share widely. */
+   Attributed lines are from women's lacrosse players and coaches only, each checked word-for-word against its source. */
 window.AFFIRMATIONS=[
  {q:'Strong knees are built one quiet rep at a time. Today counted.'},
  {q:'You showed up when it would have been easy not to. That is what champions do.'},
@@ -121,9 +121,31 @@ window.AFFIRMATIONS=[
  {q:'Grit looks a lot like what you did today.'},
  {q:'One more day closer to game day.'},
  {q:'You are allowed to be proud of the boring work. It is what wins.'},
- {q:'Pressure is a privilege.',a:'Billie Jean King',src:'title of her 2008 book'},
- {q:'Make failure your fuel.',a:'Abby Wambach',src:'2018 Barnard commencement / Wolfpack'},
- {q:'Champion each other.',a:'Abby Wambach',src:'Wolfpack'},
- {q:"I'm not the next Usain Bolt or Michael Phelps. I'm the first Simone Biles.",a:'Simone Biles',src:'2016'}];
-window.affirmationFor=function(day){const n=Math.round((d(day)-d(START))/864e5);const A=window.AFFIRMATIONS;return A[((n*7)%A.length+A.length)%A.length]};
+ // Women's lacrosse quotes, each verified word-for-word in the cited source (Dec 2026).
+ {q:'Don’t forget to celebrate your little wins, because most of the time they’re actually the big ones.',a:'Kylie Ohlmiller',r:'pro lacrosse player, back from an ACL tear',src:'Athletes Unlimited, “Celebrate the Little Wins” (2024)'},
+ {q:'In order to achieve a big goal, I knew I had to crush smaller goals along the way.',a:'Kylie Ohlmiller',r:'pro lacrosse player, back from an ACL tear',src:'Athletes Unlimited (2024)'},
+ {q:'I’m going to buy into this recovery. I’m going to buy into my mental strength and lean in and do this.',a:'Lizzie Colson',r:'Team USA lacrosse, back from an ACL tear',src:'USA Lacrosse Magazine'},
+ {q:'I wasn’t ready to let this injury take something that I loved so much away from me yet.',a:'Lizzie Colson',r:'Team USA lacrosse, back from an ACL tear',src:'USA Lacrosse Magazine'},
+ {q:'One thing that came out of not being able to play is when you do get out there, you’re so excited and happy to be out there.',a:'Izzy Scane',r:'Northwestern lacrosse star, back from an ACL tear',src:'Inside Lacrosse (2023)'},
+ {q:'You’re free out on the field.',a:'Izzy Scane',r:'Northwestern lacrosse star, back from an ACL tear',src:'Inside Lacrosse (2023)'},
+ {q:'If I can inspire one more girl to stick with lacrosse or try lacrosse, I’ve done my job.',a:'Taylor Cummings',r:'three-time Tewaaraton winner, Team USA',src:'Red Bull'},
+ {q:'I don’t consider myself the best and I never have.',a:'Taylor Cummings',r:'three-time Tewaaraton winner, Team USA',src:'Red Bull'},
+ {q:'To have that Olympic dream is electrifying.',a:'Charlotte North',r:'Boston College and Team USA lacrosse',src:'Olympics.com'},
+ {q:'I just wanted to show up for my team in any way I could.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',src:'USA Lacrosse Magazine (Nov 2026)'},
+ {q:'Some days, you just don’t feel like yourself.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',src:'USA Lacrosse Magazine (Nov 2026)'},
+ {q:'I’m learning a lot and I’m growing.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',src:'USA Lacrosse Magazine (Nov 2026)'},
+ {q:'I’m being given an opportunity to have this be a part of my story.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',src:'USA Lacrosse Magazine (Nov 2026)'},
+ {q:'It’s important to enjoy the moment.',a:'Cathy Reese',r:'Maryland women’s lacrosse head coach',src:'The Washington Post (2015)'},
+ {q:'You don’t become a championship player or team simply by wanting to win.',a:'Cindy Timchal',r:'Navy women’s lacrosse head coach',src:'quoted in Tennis Australia, “Win the Day”'}];
+/* Daily schedule: walks the list in a fixed mixed order; a quoted person never appears twice within 14 days. */
+const SCHED=(function(){const A=window.AFFIRMATIONS,U=A.filter(x=>!x.a),Q=A.filter(x=>x.a),order=[];
+  let ui=0,qi=0;while(ui<U.length||qi<Q.length){if(ui<U.length)order.push(U[ui++]);if(qi<Q.length)order.push(Q[qi++]);}
+  const days=Math.round((d(END)-d(START))/864e5)+1,last={},out=[];let p=0,deferred=[];
+  for(let n=0;n<days;n++){let pick=null;
+    const ok=x=>!x.a||last[x.a]===undefined||n-last[x.a]>=14;
+    const di=deferred.findIndex(ok);if(di>=0){pick=deferred.splice(di,1)[0]}
+    while(!pick){const x=order[p%order.length];p++;if(ok(x))pick=x;else if(!deferred.includes(x))deferred.push(x)}
+    if(pick.a)last[pick.a]=n;out.push(pick)}
+  return out})();
+window.affirmationFor=function(day){const n=Math.round((d(day)-d(START))/864e5);return SCHED[Math.max(0,Math.min(SCHED.length-1,n))]};
 })();

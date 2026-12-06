@@ -501,7 +501,7 @@ function openWorkout(day){
    (lg?.notes?'<p class="small">Last saved by '+esc(who)+'</p>':'')+
    '<div class="btns">'+(future?'<span class="small">You can check it off on the day.</span><button class="btn alt" data-wksave="'+day+'">Save notes</button>':
      (lg?.done?'<button class="btn alt" data-wksave="'+day+'">Save notes</button><button class="btn alt" data-wkundo="'+day+'">Undo done</button>':'<button class="btn big" data-wkdone="'+day+'">I did it!</button><button class="btn alt" data-wksave="'+day+'">Save notes</button>'))+'</div>'+
-   (lg?.done?'<div class="qmini">“'+esc(affirmationFor(day).q)+'”'+(affirmationFor(day).a?'<small>— '+esc(affirmationFor(day).a)+'</small>':'')+'</div>':'')+
+   (lg?.done?'<div class="qmini">“'+esc(affirmationFor(day).q)+'”'+(affirmationFor(day).a?'<small>— '+esc(affirmationFor(day).a)+(affirmationFor(day).r?', '+esc(affirmationFor(day).r):'')+'</small>':'')+'</div>':'')+
    '<div class="btns"><button class="btn alt" data-close="1">Close</button></div>';
   $('scrim').hidden=false;
   if(day===WORKOUT_RANGE.start){let seen=false;try{seen=sessionStorage.getItem('day1')==='1';sessionStorage.setItem('day1','1')}catch(e){}if(!seen)setTimeout(()=>confetti(true),700)}
@@ -510,7 +510,7 @@ function quoteReveal(day){
   const a=affirmationFor(day);celebrating=true;
   $('sheet').className='sheet cele';
   $('sheet').style.removeProperty('--k');
-  $('sheet').innerHTML=(day===WORKOUT_RANGE.start?welcomeCard():'<div class="v">Workout done!</div>')+'<div class="qcard"><span class="qm">“</span><p class="quote">'+esc(a.q)+(a.a?'<small>— '+esc(a.a)+'</small>':'')+'</p></div><div class="btns" style="justify-content:center"><button class="btn big" id="yay">Let’s go!</button></div>';
+  $('sheet').innerHTML=(day===WORKOUT_RANGE.start?welcomeCard():'<div class="v">Workout done!</div>')+'<div class="qcard"><span class="qm">“</span><p class="quote">'+esc(a.q)+(a.a?'<small>— '+esc(a.a)+(a.r?', '+esc(a.r):'')+'</small>':'')+'</p></div><div class="btns" style="justify-content:center"><button class="btn big" id="yay">Let’s go!</button></div>';
   $('scrim').hidden=false;$('yay').focus();confetti(day===WORKOUT_RANGE.start);
   $('yay').onclick=()=>{$('scrim').hidden=true;celebrating=false};
 }
