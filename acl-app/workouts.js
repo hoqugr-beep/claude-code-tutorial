@@ -120,32 +120,48 @@ window.AFFIRMATIONS=[
  {q:'Your future self just said thank you.'},
  {q:'Grit looks a lot like what you did today.'},
  {q:'One more day closer to game day.'},
- {q:'You are allowed to be proud of the boring work. It is what wins.'},
- // Women's lacrosse quotes, each verified word-for-word in the cited source (Dec 2026).
- {q:'Don’t forget to celebrate your little wins, because most of the time they’re actually the big ones.',a:'Kylie Ohlmiller',r:'pro lacrosse player, back from an ACL tear',src:'Athletes Unlimited, “Celebrate the Little Wins” (2024)'},
- {q:'In order to achieve a big goal, I knew I had to crush smaller goals along the way.',a:'Kylie Ohlmiller',r:'pro lacrosse player, back from an ACL tear',src:'Athletes Unlimited (2024)'},
- {q:'I’m going to buy into this recovery. I’m going to buy into my mental strength and lean in and do this.',a:'Lizzie Colson',r:'Team USA lacrosse, back from an ACL tear',src:'USA Lacrosse Magazine'},
- {q:'I wasn’t ready to let this injury take something that I loved so much away from me yet.',a:'Lizzie Colson',r:'Team USA lacrosse, back from an ACL tear',src:'USA Lacrosse Magazine'},
- {q:'One thing that came out of not being able to play is when you do get out there, you’re so excited and happy to be out there.',a:'Izzy Scane',r:'Northwestern lacrosse star, back from an ACL tear',src:'Inside Lacrosse (2023)'},
- {q:'You’re free out on the field.',a:'Izzy Scane',r:'Northwestern lacrosse star, back from an ACL tear',src:'Inside Lacrosse (2023)'},
- {q:'If I can inspire one more girl to stick with lacrosse or try lacrosse, I’ve done my job.',a:'Taylor Cummings',r:'three-time Tewaaraton winner, Team USA',src:'Red Bull'},
- {q:'I don’t consider myself the best and I never have.',a:'Taylor Cummings',r:'three-time Tewaaraton winner, Team USA',src:'Red Bull'},
- {q:'To have that Olympic dream is electrifying.',a:'Charlotte North',r:'Boston College and Team USA lacrosse',src:'Olympics.com'},
- {q:'I just wanted to show up for my team in any way I could.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',src:'USA Lacrosse Magazine (Nov 2026)'},
- {q:'Some days, you just don’t feel like yourself.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',src:'USA Lacrosse Magazine (Nov 2026)'},
- {q:'I’m learning a lot and I’m growing.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',src:'USA Lacrosse Magazine (Nov 2026)'},
- {q:'I’m being given an opportunity to have this be a part of my story.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',src:'USA Lacrosse Magazine (Nov 2026)'},
- {q:'It’s important to enjoy the moment.',a:'Cathy Reese',r:'Maryland women’s lacrosse head coach',src:'The Washington Post (2015)'},
- {q:'You don’t become a championship player or team simply by wanting to win.',a:'Cindy Timchal',r:'Navy women’s lacrosse head coach',src:'quoted in Tennis Australia, “Win the Day”'}];
-/* Daily schedule: walks the list in a fixed mixed order; a quoted person never appears twice within 14 days. */
-const SCHED=(function(){const A=window.AFFIRMATIONS,U=A.filter(x=>!x.a),Q=A.filter(x=>x.a),order=[];
-  let ui=0,qi=0;while(ui<U.length||qi<Q.length){if(ui<U.length)order.push(U[ui++]);if(qi<Q.length)order.push(Q[qi++]);}
-  const days=Math.round((d(END)-d(START))/864e5)+1,last={},out=[];let p=0,deferred=[];
-  for(let n=0;n<days;n++){let pick=null;
-    const ok=x=>!x.a||last[x.a]===undefined||n-last[x.a]>=14;
-    const di=deferred.findIndex(ok);if(di>=0){pick=deferred.splice(di,1)[0]}
-    while(!pick){const x=order[p%order.length];p++;if(ok(x))pick=x;else if(!deferred.includes(x))deferred.push(x)}
-    if(pick.a)last[pick.a]=n;out.push(pick)}
+ {q:'You are allowed to be proud of the boring work. It is what wins.'}];
+
+/* Lacrosse quotes for the top of each workout: women's players and coaches first, men's to fill in.
+   Each line was checked word-for-word against its cited source (Dec 2026). */
+window.QUOTES=[
+ {q:'Don’t forget to celebrate your little wins, because most of the time they’re actually the big ones.',a:'Kylie Ohlmiller',r:'pro lacrosse player, back from an ACL tear',w:1,src:'Athletes Unlimited, “Celebrate the Little Wins” (2024)'},
+ {q:'In order to achieve a big goal, I knew I had to crush smaller goals along the way.',a:'Kylie Ohlmiller',r:'pro lacrosse player, back from an ACL tear',w:1,src:'Athletes Unlimited (2024)'},
+ {q:'I’m going to buy into this recovery. I’m going to buy into my mental strength and lean in and do this.',a:'Lizzie Colson',r:'Team USA lacrosse, back from an ACL tear',w:1,src:'USA Lacrosse Magazine'},
+ {q:'I wasn’t ready to let this injury take something that I loved so much away from me yet.',a:'Lizzie Colson',r:'Team USA lacrosse, back from an ACL tear',w:1,src:'USA Lacrosse Magazine'},
+ {q:'One thing that came out of not being able to play is when you do get out there, you’re so excited and happy to be out there.',a:'Izzy Scane',r:'Northwestern lacrosse star, back from an ACL tear',w:1,src:'Inside Lacrosse (2023)'},
+ {q:'You’re free out on the field.',a:'Izzy Scane',r:'Northwestern lacrosse star, back from an ACL tear',w:1,src:'Inside Lacrosse (2023)'},
+ {q:'If I can inspire one more girl to stick with lacrosse or try lacrosse, I’ve done my job.',a:'Taylor Cummings',r:'three-time Tewaaraton winner, Team USA',w:1,src:'Red Bull'},
+ {q:'I don’t consider myself the best and I never have.',a:'Taylor Cummings',r:'three-time Tewaaraton winner, Team USA',w:1,src:'Red Bull'},
+ {q:'To have that Olympic dream is electrifying.',a:'Charlotte North',r:'Boston College and Team USA lacrosse',w:1,src:'Olympics.com'},
+ {q:'I just wanted to show up for my team in any way I could.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',w:1,src:'USA Lacrosse Magazine (Nov 2026)'},
+ {q:'Some days, you just don’t feel like yourself.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',w:1,src:'USA Lacrosse Magazine (Nov 2026)'},
+ {q:'I’m learning a lot and I’m growing.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',w:1,src:'USA Lacrosse Magazine (Nov 2026)'},
+ {q:'I’m being given an opportunity to have this be a part of my story.',a:'Charlotte North',r:'Team USA lacrosse, recovering from an Achilles rupture',w:1,src:'USA Lacrosse Magazine (Nov 2026)'},
+ {q:'It’s important to enjoy the moment.',a:'Cathy Reese',r:'Maryland women’s lacrosse head coach',w:1,src:'The Washington Post (2015)'},
+ {q:'You don’t become a championship player or team simply by wanting to win.',a:'Cindy Timchal',r:'Navy women’s lacrosse head coach',w:1,src:'quoted in Tennis Australia, “Win the Day”'},
+ {q:'She’s really grown as a person through that experience.',a:'Kelly Amonte Hiller',r:'Northwestern head coach, on Izzy Scane’s ACL comeback',w:1,src:'FOX 32 Chicago (2024)'},
+ {q:'As a leader, as a teammate, it just gave her so much perspective and now she really appreciates every second she gets to play this great game.',a:'Kelly Amonte Hiller',r:'Northwestern head coach, on Izzy Scane’s ACL comeback',w:1,src:'FOX 32 Chicago (2024)'},
+ {q:'Don’t change who you are, because who you are is what got you here.',a:'Acacia Walker-Weinstein',r:'Boston College and Team USA head coach',w:1,src:'USA Lacrosse Magazine'},
+ {q:'Gresh was unbelievable today, the courage that she had, her positivity.',a:'Jenny Levy',r:'North Carolina head coach, on a player back from an ACL tear',w:1,src:'USA Lacrosse Magazine'},
+ {q:'They put in a lot of work together, and it’s been pretty cool to see them flourish coming back.',a:'Kayla Treanor',r:'Syracuse head coach, on players back from ACL tears',w:1,src:'The Daily Orange (2023)'},
+ {q:'I think the injury was a blessing in disguise.',a:'Delaney Sweitzer',r:'Northwestern goalie, back from knee injuries',w:1,src:'USA Lacrosse Magazine'},
+ {q:'I really focused on embracing rehab.',a:'Delaney Sweitzer',r:'Northwestern goalie, back from knee injuries',w:1,src:'USA Lacrosse Magazine'},
+ {q:'I think I look a lot stronger, faster than I did, which I’m grateful for.',a:'Emma Tyrrell',r:'Syracuse lacrosse, back from an ACL tear',w:1,src:'The Daily Orange (2023)'},
+ // Men's lacrosse: used only to fill days when every women's voice is inside its 14-day window.
+ {q:'On the other side of ambition is persistence and grit and focus.',a:'Paul Rabil',r:'lacrosse legend, Premier Lacrosse League co-founder',w:0,src:'CNBC Make It'},
+ {q:'I think passion is what leads to happiness.',a:'Lyle Thompson',r:'pro lacrosse star',w:0,src:'podcast interview'},
+ {q:'I want it to read ‘my players loved me.’',a:'Bill Tierney',r:'Hall of Fame men’s lacrosse coach',w:0,src:'Inside Lacrosse'},
+ {q:'I feel like every opportunity has to be treated as sacred.',a:'Joe Nardella',r:'pro lacrosse player, back from two ACL tears',w:0,src:'Inside Lacrosse (2024)'},
+ {q:'This is going to be a blessing in disguise.',a:'Joe Nardella',r:'pro lacrosse player, back from two ACL tears',w:0,src:'Inside Lacrosse (2024)'}];
+/* Daily schedule: one lacrosse quote per day; nobody appears twice within 14 days.
+   Women's voices first (least recently used), men's only when every woman is inside her 14-day window. */
+const SCHED=(function(){const Q=window.QUOTES,people={};Q.forEach(x=>{(people[x.a]=people[x.a]||{name:x.a,w:x.w,qs:[],i:0}).qs.push(x)});
+  const P=Object.values(people),days=Math.round((d(END)-d(START))/864e5)+1,last={},out=[];
+  for(let n=0;n<days;n++){const ok=p=>last[p.name]===undefined||n-last[p.name]>=14,lru=(a,b)=>(last[a.name]??-99)-(last[b.name]??-99);
+    let c=P.filter(p=>p.w&&ok(p)).sort(lru);if(!c.length)c=P.filter(p=>!p.w&&ok(p)).sort(lru);if(!c.length)c=P.slice().sort(lru);
+    const p=c[0];last[p.name]=n;out.push(p.qs[p.i++%p.qs.length])}
   return out})();
-window.affirmationFor=function(day){const n=Math.round((d(day)-d(START))/864e5);return SCHED[Math.max(0,Math.min(SCHED.length-1,n))]};
+window.quoteFor=function(day){const n=Math.round((d(day)-d(START))/864e5);return SCHED[Math.max(0,Math.min(SCHED.length-1,n))]};
+window.affirmationFor=function(day){const n=Math.round((d(day)-d(START))/864e5),A=window.AFFIRMATIONS,L=A.length,g=(x,y)=>y?g(y,x%y):x;let k=7;while(g(k,L)!==1)k++;return A[((n*k)%L+L)%L]};
 })();
