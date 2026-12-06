@@ -187,22 +187,11 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
 .stats3 div{background:var(--surface);border-radius:14px;padding:12px;text-align:center}
 .stats3 b{display:block;font-family:Graduate,Archivo,sans-serif;font-weight:400;font-size:30px;color:var(--maroon);line-height:1.1}
 .stats3 span{font-size:13px;color:var(--mute);font-weight:700}
-.newb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
-.lvlcard{border-radius:18px;padding:16px;background:var(--surface);display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
-.lvlcard .crest{width:64px;height:64px}
-.lvlcard .lname{font-family:Graduate,Archivo,sans-serif;font-size:24px;line-height:1.1}
-.lvlcard .lsub{font-size:13px;color:var(--mute);font-weight:700}
-.lbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.lbar i{display:block;height:100%;background:linear-gradient(90deg,var(--turf),#5bbf7d);border-radius:9px}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:14px}
-.badge{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;font-weight:800;line-height:1.2;color:var(--ink)}
-.badge .patch{width:62px;height:62px;position:relative}
-.badge.locked{color:var(--mute)}.badge.locked .patch{filter:grayscale(1);opacity:.35}
 .gauge{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .gauge svg{width:100%;height:auto;display:block}
-.pill.lvl{background:var(--gold);color:#14181a;margin-left:6px}
 @keyframes popin{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
-.cele .patch,.cele .crest{animation:popin .7s cubic-bezier(.2,1.6,.4,1) both}
-@media(prefers-reduced-motion:reduce){.cele .patch,.cele .crest{animation:none}}
+.cele .stats3 div{animation:popin .6s cubic-bezier(.2,1.6,.4,1) both}
+@media(prefers-reduced-motion:reduce){.cele .stats3 div{animation:none}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .gate{min-height:100svh;display:grid;place-items:center;text-align:center}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -218,7 +207,7 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
   <div class="head">
     <div>
       <h1 class="v" id="title">The Comeback</h1>
-      <p class="season"><span id="season">Dec 1 2026 – Dec 1 2027</span><span class="pill" id="who"></span><span class="pill lvl" id="lvlPill"></span></p>
+      <p class="season"><span id="season">Dec 1 2026 – Dec 1 2027</span><span class="pill" id="who"></span></p>
     </div>
     <div class="board" aria-label="Scoreboard">
       <div><b id="sWeek">–</b><span>Week</span></div>
@@ -254,11 +243,6 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
     </div>
   </section>
   <section>
-    <div class="block">
-      <h2>Level &amp; badges</h2>
-      <div class="lvlcard" id="lvlCard"></div>
-      <div class="badges" id="badges"></div>
-    </div>
     <div class="block">
       <h2>Knee bend</h2>
       <div class="gauge" id="gauge"></div>
@@ -540,42 +524,19 @@ function openWorkout(day){
   if(day===WORKOUT_RANGE.start){let seen=false;try{seen=sessionStorage.getItem('day1')==='1';sessionStorage.setItem('day1','1')}catch(e){}if(!seen)setTimeout(()=>confetti(true),700)}
 }
 function qweekCard(day){if(D(day).getDay()!==0)return '';const q=quoteFor(day);return q?'<div class="qweek"><div class="qlab">Lacrosse quote of the week</div><p>“'+esc(q.q)+'”</p><small>— '+esc(q.a)+(q.r?', '+esc(q.r):'')+'</small></div>':''}
-function workoutDone(day,before){
-  const st=wstats(),a=affirmationFor(day),now=earnedBadges(),fresh=BADGES.filter(x=>now.has(x[0])&&!before.has(x[0]));celebrating=true;
+function workoutDone(day){
+  const st=wstats(),a=affirmationFor(day);celebrating=true;
   $('sheet').className='sheet cele';$('sheet').style.removeProperty('--k');
   $('sheet').innerHTML=(day===WORKOUT_RANGE.start?welcomeCard():'<div class="v">Workout done!</div>')+
     '<div class="stats3"><div><b>#'+st.count+'</b><span>workouts done</span></div><div><b>'+st.cur+'</b><span>day streak</span></div></div>'+
-    (fresh.length?'<div class="small" style="font-weight:800;color:var(--maroon)">New badge'+(fresh.length>1?'s':'')+'!</div><div class="newb">'+fresh.map(badgeHTML.bind(null,true)).join('')+'</div>':'')+
     '<p style="font-weight:700;margin:6px 0 0">'+esc(a.q)+'</p><div class="btns" style="justify-content:center"><button class="btn big" id="yay">Let’s go!</button></div>';
-  $('scrim').hidden=false;$('yay').focus();confetti(day===WORKOUT_RANGE.start||fresh.length>0);
+  $('scrim').hidden=false;$('yay').focus();confetti(day===WORKOUT_RANGE.start||st.cur%7===0);
   $('yay').onclick=()=>{$('scrim').hidden=true;celebrating=false};
 }
-/* ---------- streaks, badges, levels, knee gauge ---------- */
+/* ---------- streak + knee gauge ---------- */
 function wstats(){const done=(S.workouts||[]).filter(w=>w.done).map(w=>w.day).sort(),set=new Set(done);let cur=0;const c=D(key(new Date()));if(!set.has(key(c)))c.setDate(c.getDate()-1);while(set.has(key(c))){cur++;c.setDate(c.getDate()-1)}
   let best=0,run=0,prev=null;done.forEach(k=>{run=prev&&Math.round((D(k)-D(prev))/864e5)===1?run+1:1;best=Math.max(best,run);prev=k});return{count:done.length,cur,best}}
-const ICO={star:SVG('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),flame:SVG('<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .5 2 1.5 2.5 2 2.5 0-3-1-5 1-7.5z"/>'),
-  check:SVG('<path d="M5 12l5 5L20 7"/>'),shoe:SVG('<path d="M3 16h15a3 3 0 0 0 3-3v-1l-6-2-3-4-2 1 1 3-4 1-4 1z"/><path d="M3 19h18"/>'),flag:SVG('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
-  key:SVG('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>'),stick:KIND[6].i,cross:SVG('<path d="M7 21l5-18 5 18M9 14h6"/>')};
-const BADGES=[['w1','First workout','Finish your first workout','star',s=>s.count>=1],['s7','7-day streak','7 workouts in a row','flame',s=>s.best>=7],['s14','2-week streak','14 workouts in a row','flame',s=>s.best>=14],['s30','30-day streak','30 workouts in a row','flame',s=>s.best>=30],
-  ['w10','10 workouts','10 workouts done','10',s=>s.count>=10],['w25','25 workouts','25 workouts done','25',s=>s.count>=25],['w50','50 workouts','50 workouts done','50',s=>s.count>=50],['w100','100 workouts','100 workouts done','100',s=>s.count>=100],['w200','200 workouts','200 workouts done','200',s=>s.count>=200],
-  ['g1','First goal','Unlock your first PT goal','check',s=>s.goals>=1],['crutch','No crutches','Ditched the crutches','cross',s=>s.ms.crutch],['brace','Brace off','Ditched the brace','key',s=>s.ms.brace],['run','First run','Cleared to run','shoe',s=>s.ms.run],
-  ['half','Halfway there','Halfway from surgery to signing day','flag',s=>s.half],['game','Game ready','Full game clearance','stick',s=>s.ms.game],['umass','UMass bound','Signing day!','star',s=>s.ms.umass]];
-function earnedBadges(){const st=wstats(),ms={};S.milestones.forEach(m=>ms[m.id]=m.status==='approved');const sd=D(S.settings?.surgery_date||'2026-11-13'),um=S.milestones.find(m=>m.id==='umass'),mid=new Date((sd.getTime()+D(um?.target_date||'2027-11-15').getTime())/2);
-  const ctx={...st,ms,goals:S.milestones.filter(m=>m.kind!=='date'&&m.status==='approved').length,half:D(S.today)>=mid};return new Set(BADGES.filter(b=>b[4](ctx)).map(b=>b[0]))}
-function badgeHTML(earned,b){const num=/^\d+$/.test(b[3]),gold=b[0]==='umass'||b[0]==='game',c=gold?'#881c1c':b[0][0]==='s'?'#c27c00':b[0][0]==='w'?'#2e7d4f':'#2f5d8a';
-  return '<div class="badge'+(earned?'':' locked')+'" title="'+esc(b[2])+'"><svg class="patch" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3l24 9v18c0 15-10 26-24 31C18 56 8 45 8 30V12z" fill="'+c+'" stroke="#ffc72c" stroke-width="3"/>'+
-   (num?'<text x="32" y="38" text-anchor="middle" font-family="Graduate,Archivo,sans-serif" font-size="'+(b[3].length>2?16:20)+'" fill="#fff">'+b[3]+'</text>':'<g color="#fff">'+ICO[b[3]].replace('<svg ','<svg x="18" y="16" width="28" height="28" ')+'</g>')+'</svg>'+esc(b[1])+'</div>'}
-const LV=[['Rookie',0],['Starter',43],['Varsity',85],['Captain',183],['All-American',274]];
-function levelNow(){const n=Math.round((D(S.today)-D(S.settings?.surgery_date||'2026-11-13'))/864e5);let i=0;LV.forEach((l,k)=>{if(n>=l[1])i=k});const umass=S.milestones.find(m=>m.id==='umass')?.status==='approved';return{i:umass?5:i,name:umass?'UMass Ready':LV[i][0],n}}
-function crest(name){return '<svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#881c1c" stroke="#ffc72c" stroke-width="4"/><path d="M32 13l5 10 11 1.6-8 7.8 1.9 11L32 38l-9.9 5.3 1.9-11-8-7.8 11-1.6z" fill="#ffc72c"/></svg>'}
 function renderExtras(){
-  const lv=levelNow(),nxt=LV[lv.i+1];
-  $('lvlPill').textContent=lv.name;
-  const sd=D(S.settings?.surgery_date||'2026-11-13');let pct=100,sub='Top level reached';
-  if(lv.i<4&&nxt){const a=LV[lv.i][1],b=nxt[1];pct=Math.max(0,Math.min(100,Math.round((lv.n-a)/(b-a)*100)));const nd=new Date(sd);nd.setDate(nd.getDate()+b);sub='Next: '+nxt[0]+' on '+nd.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
-  else if(lv.i===4)sub='Next: UMass Ready on signing day';
-  $('lvlCard').innerHTML=crest()+'<div><div class="lsub">Level '+(lv.i+1)+'</div><div class="lname">'+esc(lv.name)+'</div><div class="lbar"><i style="width:'+pct+'%"></i></div><div class="lsub" style="margin-top:6px">'+esc(sub)+'</div></div>';
-  const got=earnedBadges();$('badges').innerHTML=BADGES.map(b=>badgeHTML(got.has(b[0]),b)).join('');
   // knee gauge
   const pts=S.entries.filter(e=>e.bend!=null).slice().sort((x,y)=>new Date(x.at)-new Date(y.at));
   if(!pts.length){$('gauge').innerHTML='<p class="empty" style="margin:0">Log her knee bend under Notes → “Add knee numbers” to start the gauge. The goal is about 120°.</p>';}
@@ -586,13 +547,6 @@ function renderExtras(){
     $('gauge').innerHTML='<svg viewBox="-16 -4 232 126" role="img" aria-label="Knee bend '+v+' degrees"><path d="'+arc(80,150)+'" fill="none" stroke="var(--line)" stroke-width="18" stroke-linecap="round"/><path d="'+arc(80,v)+'" fill="none" stroke="'+(v>=120?'#2e7d4f':'#881c1c')+'" stroke-width="18" stroke-linecap="round"/>'+
       '<path d="M'+tx2+' '+ty2+' L'+tx+' '+ty+'" stroke="#c27c00" stroke-width="3"/><text x="'+(lx+1)+'" y="'+(ly-1)+'" font-size="10" font-weight="800" fill="#c27c00" font-family="Archivo,sans-serif">120°</text>'+
       '<text x="100" y="100" text-anchor="middle" font-family="Graduate,Archivo,sans-serif" font-size="34" fill="currentColor">'+v+'°</text><text x="100" y="117" text-anchor="middle" font-size="10" fill="var(--mute)" font-family="Archivo,sans-serif">latest · '+md(pts[pts.length-1].day)+'</text></svg>'+spark}
-  // level-up celebration (once per device per new level)
-  let prev=null;try{prev=localStorage.getItem('comeback-level-'+role)}catch(e){}
-  if(prev===null){try{localStorage.setItem('comeback-level-'+role,String(lv.i))}catch(e){}}
-  else if(+prev<lv.i&&!celebrating&&$('scrim').hidden){try{localStorage.setItem('comeback-level-'+role,String(lv.i))}catch(e){}celebrating=true;
-    $('sheet').className='sheet cele';$('sheet').style.removeProperty('--k');
-    $('sheet').innerHTML='<div class="v">Level up!</div><div style="display:flex;justify-content:center;margin:10px 0">'+crest().replace('class="crest"','class="crest" style="width:96px;height:96px"')+'</div><h3>'+esc(her())+' is now '+(/^[AEIOU]/.test(lv.name)?'an ':'a ')+esc(lv.name)+'</h3><p>'+(lv.i===5?'Signing day. The comeback is complete.':'New phase, new workouts. Keep stacking wins.')+'</p><div class="btns" style="justify-content:center"><button class="btn big" id="yay">Let’s go!</button></div>';
-    $('scrim').hidden=false;confetti(true);$('yay').onclick=()=>{$('scrim').hidden=true;celebrating=false}}
 }
 document.addEventListener('click',e=>{const c=e.target.closest('[data-wk]');if(c&&!c.disabled)openWorkout(c.dataset.wk)});
 function openSpot(id){
@@ -655,7 +609,7 @@ document.addEventListener('click',async e=>{
   else if(d.approve){const m=S.milestones.find(x=>x.id===d.approve);if(await act('approve_milestone',{p_id:d.approve})){closeSheet();confetti(m?.id==='umass');notice('Unlocked. '+her()+' gets the reveal next time she opens the app.')}}
   else if(d.unclaim){if(await act('unclaim_milestone',{p_id:d.unclaim})){closeSheet();notice(role==='parent'?'Sent back. The goal is open again.':'Claim undone.')}}
   else if(d.reopen){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}await act('reopen_milestone',{p_id:d.reopen})}
-  else if(d.wkdone){const before=earnedBadges();if(await act('save_workout',{p_day:d.wkdone,p_done:true,p_notes:$('wkNotes')?.value||''}))workoutDone(d.wkdone,before)}
+  else if(d.wkdone){if(await act('save_workout',{p_day:d.wkdone,p_done:true,p_notes:$('wkNotes')?.value||''}))workoutDone(d.wkdone)}
   else if(d.wksave){const lg=wlog(d.wksave);if(await act('save_workout',{p_day:d.wksave,p_done:!!lg?.done,p_notes:$('wkNotes')?.value||''})){openWorkout(d.wksave);notice('Notes saved.')}}
   else if(d.wkundo){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}if(await act('save_workout',{p_day:d.wkundo,p_done:false,p_notes:$('wkNotes')?.value||''}))openWorkout(d.wkundo)}
   else if(d.paid){if(await act('mark_paid',{p_id:d.paid})){confetti(false);notice('Marked paid. '+her()+' will see it the next time she opens the app.')}}
