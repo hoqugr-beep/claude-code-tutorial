@@ -154,14 +154,14 @@ window.QUOTES=[
  {q:'I want it to read ‘my players loved me.’',a:'Bill Tierney',r:'Hall of Fame men’s lacrosse coach',w:0,src:'Inside Lacrosse'},
  {q:'I feel like every opportunity has to be treated as sacred.',a:'Joe Nardella',r:'pro lacrosse player, back from two ACL tears',w:0,src:'Inside Lacrosse (2024)'},
  {q:'This is going to be a blessing in disguise.',a:'Joe Nardella',r:'pro lacrosse player, back from two ACL tears',w:0,src:'Inside Lacrosse (2024)'}];
-/* Daily schedule: one lacrosse quote per day; nobody appears twice within 14 days.
-   Women's voices first (least recently used), men's only when every woman is inside her 14-day window. */
-const SCHED=(function(){const Q=window.QUOTES,people={};Q.forEach(x=>{(people[x.a]=people[x.a]||{name:x.a,w:x.w,qs:[],i:0}).qs.push(x)});
-  const P=Object.values(people),days=Math.round((d(END)-d(START))/864e5)+1,last={},out=[];
-  for(let n=0;n<days;n++){const ok=p=>last[p.name]===undefined||n-last[p.name]>=14,lru=(a,b)=>(last[a.name]??-99)-(last[b.name]??-99);
-    let c=P.filter(p=>p.w&&ok(p)).sort(lru);if(!c.length)c=P.filter(p=>!p.w&&ok(p)).sort(lru);if(!c.length)c=P.slice().sort(lru);
-    const p=c[0];last[p.name]=n;out.push(p.qs[p.i++%p.qs.length])}
+/* Quote of the week: changes every Monday. A quote is not reused within 26 weeks (6 months),
+   nobody appears in back-to-back weeks, and women's voices come first (men fill in). */
+const WEEK0=d('2026-11-30'); // the Monday of the week containing Dec 6 2026
+const WSCHED=(function(){const Q=window.QUOTES,weeks=Math.floor((d(END)-WEEK0)/864e5/7)+1,lastQ=new Map(),lastP={},out=[];let prev=null;
+  for(let w=0;w<weeks;w++){const ok=q=>q.a!==prev&&(!lastQ.has(q)||w-lastQ.get(q)>=26),lru=(x,y)=>((lastP[x.a]??-99)-(lastP[y.a]??-99))||((lastQ.has(x)?lastQ.get(x):-99)-(lastQ.has(y)?lastQ.get(y):-99));
+    let c=Q.filter(q=>q.w&&ok(q)).sort(lru);if(!c.length)c=Q.filter(q=>!q.w&&ok(q)).sort(lru);if(!c.length)c=Q.filter(q=>q.a!==prev).sort(lru);
+    const q=c[0];lastQ.set(q,w);lastP[q.a]=w;prev=q.a;out.push(q)}
   return out})();
-window.quoteFor=function(day){const n=Math.round((d(day)-d(START))/864e5);return SCHED[Math.max(0,Math.min(SCHED.length-1,n))]};
+window.quoteFor=function(day){const w=Math.floor((d(day)-WEEK0)/864e5/7);return WSCHED[Math.max(0,Math.min(WSCHED.length-1,w))]};
 window.affirmationFor=function(day){const n=Math.round((d(day)-d(START))/864e5),A=window.AFFIRMATIONS,L=A.length,g=(x,y)=>y?g(y,x%y):x;let k=7;while(g(k,L)!==1)k++;return A[((n*k)%L+L)%L]};
 })();
