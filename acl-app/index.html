@@ -111,6 +111,58 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
 .cele .v{font-size:clamp(32px,9vw,44px);line-height:1.05;color:var(--turf);margin:4px 0 8px}
 .cele.fin .v{color:var(--maroon)}
 .cele .prize{font-size:20px;padding:12px 16px;margin:10px 0 6px}
+/* workouts */
+.wkbtn{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;border:0;background:var(--surface);color:var(--ink);border-radius:18px;padding:14px 16px;font:inherit;text-align:left;cursor:pointer}
+.wkbtn .ico{flex:none;width:52px;height:52px;border-radius:14px;background:var(--k,var(--maroon));color:#fff;display:grid;place-items:center}
+.wkbtn .ico svg{width:30px;height:30px}
+.wkbtn.done .ico{background:var(--turf)}
+.wkbtn .min{display:inline-block;font-size:12px;font-weight:800;color:var(--k,var(--maroon));background:color-mix(in srgb,var(--k,var(--maroon)) 12%,var(--paper));border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.wkbtn strong{display:block;font-size:17px}
+.wkbtn small{color:var(--mute);font-size:14px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calhead b{font-size:17px}
+.calnav{border:0;background:var(--surface);color:var(--ink);width:40px;height:40px;border-radius:10px;font:inherit;font-size:18px;cursor:pointer}
+.calnav:disabled{opacity:.3;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .dow{font-size:12px;font-weight:800;color:var(--mute);text-align:center;padding-bottom:2px}
+.cal button{aspect-ratio:1;border:0;border-radius:12px;background:color-mix(in srgb,var(--k,#8a8f8c) 14%,var(--paper));color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer;position:relative;padding:4px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px}
+.cal button .ci{width:16px;height:16px;color:var(--k,#8a8f8c)}.cal button .ci svg{width:16px;height:16px}
+.cal button.out{background:transparent;color:var(--line);cursor:default}
+.cal button.future{color:var(--mute);font-weight:600}
+.cal button.today{box-shadow:inset 0 0 0 3px var(--maroon)}
+.cal button.done{background:var(--turf);color:#fff}.cal button.done .ci{color:#fff}
+.cal button.future{opacity:.75}
+.cal button.done::after{content:"✓";position:absolute;right:4px;top:1px;font-size:10px}
+.cal button.noted::before{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--gold)}
+.calkey{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.calkey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.wkhero{margin:-22px -20px 14px;padding:22px 20px 18px;border-radius:22px 22px 0 0;color:#fff;background:var(--k);position:relative;overflow:hidden}
+@media(min-width:700px){.wkhero{border-radius:22px 22px 0 0}}
+.wkhero::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}
+.wkhero .big{position:absolute;right:18px;top:18px;width:64px;height:64px;opacity:.95}
+.wkhero .big svg{width:64px;height:64px}
+.wkhero .date{font-size:13px;font-weight:800;opacity:.9;text-transform:uppercase;letter-spacing:.04em}
+.wkhero h3{font-family:Graduate,Archivo,sans-serif;font-weight:400;font-size:26px;line-height:1.1;margin:6px 90px 8px 0;color:#fff}
+.wkhero .meta{font-size:14px;font-weight:700;opacity:.95}
+.phasebar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0 4px}
+.phasebar span{height:8px;border-radius:9px;background:var(--line)}
+.phasebar span.past{background:color-mix(in srgb,var(--turf) 45%,var(--line))}
+.phasebar span.now{background:var(--turf)}
+.phaselbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:12px}
+.phaselbl b{color:var(--turf)}
+.wklist{margin:4px 0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:ex}
+.wklist li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border-radius:14px;padding:10px 12px;font-size:15px;counter-increment:ex}
+.wklist li::before{content:counter(ex);width:30px;height:30px;border-radius:50%;background:var(--k);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.wklist li.wu::before{content:"↑";background:#8a8f8c}.wklist li.cd::before{content:"↓";background:#8a8f8c}
+.wklist li.wu,.wklist li.cd{counter-increment:none}
+.wklist .dose{white-space:nowrap;font-weight:800;font-size:13px;color:var(--k);background:color-mix(in srgb,var(--k) 12%,var(--paper));border-radius:999px;padding:4px 10px}
+.quote{font-size:22px;line-height:1.35;font-weight:700;margin:4px 0 6px;position:relative}
+.quote small{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-top:10px}
+.qcard{background:linear-gradient(160deg,var(--maroon),#5a1010);color:#fff;border-radius:20px;padding:22px 20px 18px;margin:8px 0 6px;position:relative;text-align:left}
+.qcard .qm{font-family:Georgia,serif;font-size:88px;line-height:.6;color:var(--gold);display:block;height:40px}
+.qcard .quote{color:#fff}.qcard .quote small{color:#f2d7d7}
+.qmini{border-left:4px solid var(--gold);padding:6px 0 6px 12px;margin:12px 0 4px;font-weight:700}
+.qmini small{display:block;color:var(--mute);font-weight:600}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .gate{min-height:100svh;display:grid;place-items:center;text-align:center}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -147,10 +199,18 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
       <h2>Today</h2>
       <button class="ptbtn" id="ptBtn"><span class="tick" id="ptTick"></span><span><strong id="ptTitle">Did my PT today</strong><small id="ptSub">Tap when the home exercises are done</small></span></button>
       <p class="tally" id="tally" hidden></p>
+      <button class="wkbtn" id="wkToday"></button>
     </div>
     <div class="block">
       <h2>Up next</h2>
       <div class="next" id="next"></div>
+    </div>
+    <div class="block">
+      <h2>Workouts</h2>
+      <div class="calhead"><button class="calnav" id="calPrev" aria-label="Previous month">‹</button><b id="calTitle"></b><button class="calnav" id="calNext" aria-label="Next month">›</button></div>
+      <div class="cal" id="cal"></div>
+      <div class="calkey" id="calTypes"></div>
+      <div class="calkey"><span><i style="background:var(--turf)"></i>Done</span><span><i style="box-shadow:inset 0 0 0 2px var(--maroon)"></i>Today</span><span><i style="background:var(--gold);border-radius:50%"></i>Has notes</span></div>
     </div>
   </section>
   <section>
@@ -197,6 +257,7 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
 </form>
 <canvas id="confetti" hidden></canvas>
 
+<script src="workouts.js"></script>
 <script>
 {
 const API='https://cecfxssvnilpffismajp.supabase.co/rest/v1/rpc/';
@@ -274,7 +335,7 @@ function render(){
   // parent settings
   $('settings').hidden=role!=='parent';
   if(role==='parent'&&!$('setForm').contains(document.activeElement)){$('stName').value=cfg.name||'';$('stSport').value=cfg.sport||'';$('stSurg').value=cfg.surgery_date||'';$('stBday').value=cfg.birthday||''}
-  drawField();
+  drawField();renderWorkouts();
 }
 function rewardTag(m){
   if(role==='parent')return m.reward?'<span class="prize">🎁 '+esc(m.reward)+'</span>'+(m.status==='approved'?paidTag(m):''):'<span class="mystery">No secret reward yet</span>';
@@ -371,10 +432,73 @@ function drawField(){
 function star(cx,cy,R,r){let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,q=i%2?r:R;p+=(i?'L':'M')+(cx+Math.cos(a)*q).toFixed(1)+' '+(cy+Math.sin(a)*q).toFixed(1)}return p+'Z'}
 
 /* ---------- sheet: one milestone ---------- */
+/* ---------- workouts ---------- */
+const SVG=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const KIND=[ // by weekday, 0 = Sunday
+ {k:'rest', c:'#7d8a84',n:'Recovery',  i:SVG('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')},
+ {k:'push', c:'#881c1c',n:'Upper push',i:SVG('<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>')},
+ {k:'legs', c:'#2e7d4f',n:'Legs',      i:SVG('<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l3 7M14 6h3"/>')},
+ {k:'pull', c:'#2f5d8a',n:'Upper pull',i:SVG('<path d="M3 4h18M8 4v5a4 4 0 0 0 8 0V4M12 13v7M9 20h6"/>')},
+ {k:'cond', c:'#c27c00',n:'Conditioning',i:SVG('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>')},
+ {k:'full', c:'#5b3b8c',n:'Full body', i:SVG('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>')},
+ {k:'skill',c:'#1f7a8c',n:'Stick skills',i:SVG('<path d="M4 21L14 11"/><path d="M14 11c-1.6-2.8.4-7 4.2-7.2 2 .4 2.4 3.8.4 6-1.4 1.6-3.4 2.2-4.6 1.2z"/><path d="M15.6 7.6l2.4 2.4M14.8 9.6l1.6 1.6M17.2 5.8l2.2 2.2"/>')}];
+const kindOf=day=>KIND[D(day).getDay()];
+let calY=null,calM=null;
+const wlog=day=>(S.workouts||[]).find(w=>w.day===day)||null;
+const inRange=day=>day>=WORKOUT_RANGE.start&&day<=WORKOUT_RANGE.end;
+function renderWorkouts(){
+  const t=key(new Date()),td=inRange(t)?t:(t<WORKOUT_RANGE.start?WORKOUT_RANGE.start:WORKOUT_RANGE.end),w=workoutFor(td,S.settings?.surgery_date),lg=wlog(td);
+  $('wkToday').classList.toggle('done',!!lg?.done);
+  $('wkToday').dataset.wk=td;
+  const kk=kindOf(td);$('wkToday').style.setProperty('--k',kk.c);
+  $('wkToday').innerHTML='<span class="ico">'+(lg?.done?SVG('<path d="M5 12l5 5L20 7"/>'):kk.i)+'</span><span><strong>'+(td===t?'Today’s workout':'Next workout · '+md(td))+'<span class="min">'+w.minutes+' min</span></strong><small>'+esc(w.title)+(lg?.done?' · done, nice work':' · tap to open')+'</small></span>';
+  $('calTypes').innerHTML=KIND.slice(1).concat(KIND[0]).map(x=>'<span style="color:'+x.c+'"><i style="background:'+x.c+'"></i><span style="color:var(--mute)">'+x.n+'</span></span>').join('');
+  if(calY===null){const b=D(td);calY=b.getFullYear();calM=b.getMonth()}
+  const first=new Date(calY,calM,1,12),days=new Date(calY,calM+1,0).getDate();
+  $('calTitle').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  $('calPrev').disabled=calY===2026&&calM<=11;$('calNext').disabled=calY===2027&&calM>=11;
+  let h=['S','M','T','W','T','F','S'].map(x=>'<div class="dow">'+x+'</div>').join('');
+  for(let i=0;i<first.getDay();i++)h+='<div></div>';
+  for(let n=1;n<=days;n++){const dk=key(new Date(calY,calM,n,12)),lg2=wlog(dk);
+    if(!inRange(dk)){h+='<button class="out" disabled>'+n+'</button>';continue}
+    const c=[dk>t?'future':'',dk===t?'today':'',lg2?.done?'done':'',lg2?.notes?'noted':''].filter(Boolean).join(' ');
+    const kd=kindOf(dk);h+='<button class="'+c+'" style="--k:'+kd.c+'" data-wk="'+dk+'" aria-label="'+md(dk)+', '+kd.n+(lg2?.done?', done':'')+'">'+n+'<span class="ci">'+(lg2?.done?'':kd.i)+'</span></button>'}
+  $('cal').innerHTML=h;
+}
+$('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderWorkouts()};
+$('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderWorkouts()};
+function openWorkout(day){
+  const w=workoutFor(day,S.settings?.surgery_date),lg=wlog(day),t=key(new Date()),future=day>t;openId=null;
+  const who=lg?.updated_by==='parent'?'Parent':her();
+  const kd=kindOf(day),PH=['Protect & activate','Rebuild','Strength','Power & running','Return to sport'],pi=PH.indexOf(w.phase);
+  const nWU=w.wu||0;
+  $('sheet').className='sheet';$('sheet').style.setProperty('--k',kd.c);
+  $('sheet').innerHTML='<div class="wkhero"><div class="big">'+kd.i+'</div><div class="date">'+D(day).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' · Week '+w.week+'</div><h3>'+esc(w.title)+'</h3><div class="meta">'+kd.n+' · about '+w.minutes+' min</div></div>'+
+   '<div class="phasebar">'+PH.map((x,i)=>'<span class="'+(i<pi?'past':i===pi?'now':'')+'"></span>').join('')+'</div><div class="phaselbl"><span>Phase '+(pi+1)+' of 5: <b>'+esc(w.phase)+'</b></span><span>'+esc(w.when)+'</span></div>'+
+   '<ul class="wklist">'+w.blocks.map((b,i)=>'<li class="'+(i<nWU?'wu':i===w.blocks.length-1&&!w.rest?'cd':'')+'"><span>'+esc(b[0])+'</span><span class="dose">'+esc(b[1])+'</span></li>').join('')+'</ul>'+
+   '<p class="small" style="margin-top:10px">'+esc(w.note)+' If something hurts or the knee swells, stop and check with your PT.</p>'+
+   (lg?.done?'<div class="prize" style="margin:6px 0">✓ Done '+mdT(lg.done_at)+'</div>':'')+
+   '<label for="wkNotes" style="margin-top:12px">What I did</label><textarea id="wkNotes" maxlength="2000" placeholder="Sets, weights, swaps, how the knee felt…">'+esc(lg?.notes||'')+'</textarea>'+
+   (lg?.notes?'<p class="small">Last saved by '+esc(who)+'</p>':'')+
+   '<div class="btns">'+(future?'<span class="small">You can check it off on the day.</span><button class="btn alt" data-wksave="'+day+'">Save notes</button>':
+     (lg?.done?'<button class="btn alt" data-wksave="'+day+'">Save notes</button><button class="btn alt" data-wkundo="'+day+'">Undo done</button>':'<button class="btn big" data-wkdone="'+day+'">I did it!</button><button class="btn alt" data-wksave="'+day+'">Save notes</button>'))+'</div>'+
+   (lg?.done?'<div class="qmini">“'+esc(affirmationFor(day).q)+'”'+(affirmationFor(day).a?'<small>— '+esc(affirmationFor(day).a)+'</small>':'')+'</div>':'')+
+   '<div class="btns"><button class="btn alt" data-close="1">Close</button></div>';
+  $('scrim').hidden=false;
+}
+function quoteReveal(day){
+  const a=affirmationFor(day);celebrating=true;
+  $('sheet').className='sheet cele';
+  $('sheet').style.removeProperty('--k');
+  $('sheet').innerHTML='<div class="v">Workout done!</div><div class="qcard"><span class="qm">“</span><p class="quote">'+esc(a.q)+(a.a?'<small>— '+esc(a.a)+'</small>':'')+'</p></div><div class="btns" style="justify-content:center"><button class="btn big" id="yay">Let’s go!</button></div>';
+  $('scrim').hidden=false;$('yay').focus();confetti(false);
+  $('yay').onclick=()=>{$('scrim').hidden=true;celebrating=false};
+}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-wk]');if(c&&!c.disabled)openWorkout(c.dataset.wk)});
 function openSpot(id){
   const m=S.milestones.find(x=>x.id===id);if(!m){closeSheet();return}openId=id;
   const st=m.status,isDate=m.kind==='date',when=st==='approved'?'Unlocked '+mdT(m.approved_at):st==='claimed'?'Waiting for a parent’s OK':isDate?'Unlocks on '+md(m.target_date)+' ('+daysTo(m.target_date)+' days)':usually(m);
-  $('sheet').className='sheet';
+  $('sheet').className='sheet';$('sheet').style.removeProperty('--k');
   $('sheet').innerHTML='<div class="grab"></div><div class="when" style="color:'+(m.id==='umass'||m.kind==='date'?'var(--maroon)':'var(--turf)')+'">'+when+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(m.descr||'')+'</p>'+rewardTag(m)+
    (role==='parent'?'<div style="margin-top:14px"><label for="rwIn">Secret reward (she can’t see this until it unlocks)</label><input id="rwIn" maxlength="200" value="'+esc(m.reward||'')+'" placeholder="e.g. new stick, concert tickets"><div class="btns"><button class="btn alt" data-savereward="'+esc(m.id)+'">Save reward</button>'+payBtn(m)+actions(m)+(m.id.startsWith('c')?'<button class="x" data-delms="'+esc(m.id)+'">remove</button>':'')+'</div></div>':'<div class="btns">'+actions(m)+'</div>')+
    '<div class="btns"><button class="btn alt" data-close="1">Close</button></div>';
@@ -431,6 +555,9 @@ document.addEventListener('click',async e=>{
   else if(d.approve){const m=S.milestones.find(x=>x.id===d.approve);if(await act('approve_milestone',{p_id:d.approve})){closeSheet();confetti(m?.id==='umass');notice('Unlocked. '+her()+' gets the reveal next time she opens the app.')}}
   else if(d.unclaim){if(await act('unclaim_milestone',{p_id:d.unclaim})){closeSheet();notice(role==='parent'?'Sent back. The goal is open again.':'Claim undone.')}}
   else if(d.reopen){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}await act('reopen_milestone',{p_id:d.reopen})}
+  else if(d.wkdone){if(await act('save_workout',{p_day:d.wkdone,p_done:true,p_notes:$('wkNotes')?.value||''}))quoteReveal(d.wkdone)}
+  else if(d.wksave){const lg=wlog(d.wksave);if(await act('save_workout',{p_day:d.wksave,p_done:!!lg?.done,p_notes:$('wkNotes')?.value||''})){openWorkout(d.wksave);notice('Notes saved.')}}
+  else if(d.wkundo){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}if(await act('save_workout',{p_day:d.wkundo,p_done:false,p_notes:$('wkNotes')?.value||''}))openWorkout(d.wkundo)}
   else if(d.paid){if(await act('mark_paid',{p_id:d.paid})){confetti(false);notice('Marked paid. '+her()+' will see it the next time she opens the app.')}}
   else if(d.unpaid){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}await act('unmark_paid',{p_id:d.unpaid})}
   else if(d.savereward){if(await act('set_reward',{p_id:d.savereward,p_reward:$('rwIn').value}))notice('Secret reward saved.')}

@@ -1,0 +1,110 @@
+/* Quinn's Comeback: daily workout plan + affirmations.
+   The plan is chosen by weeks since surgery (phase) and day of the week (focus).
+   General conditioning only: anything that loads the repaired knee follows her PT's protocol first. */
+(function(){
+const P=[ // phase windows in days since surgery
+ {upTo:42,  name:'Protect & activate', when:'Weeks 3–6',
+  note:'Train like the D1 athlete you are everywhere the knee is safe: upper body, core, hips and stick skills. Knee work is only what your PT prescribed. Wear the brace if you were told to, and stop anything that causes knee pain or swelling.'},
+ {upTo:84,  name:'Rebuild', when:'Weeks 7–12',
+  note:'More leg work as your PT clears it. Slow, smooth, pain-free reps. Knee stays in line with your second toe.'},
+ {upTo:182, name:'Strength', when:'Months 3–6',
+  note:'D1 strength block. Heavy, clean reps; no knee caving in. Only add weight when the last reps still look clean.'},
+ {upTo:273, name:'Power & running', when:'Months 6–9',
+  note:'Running, jumping and cutting only after your PT clears each one. Land soft, knees over toes.'},
+ {upTo:9999,name:'Return to sport', when:'Months 9–12',
+  note:'Getting game-ready for D1 lacrosse: game-speed conditioning, cutting and injury prevention. Keep doing the warm-up before every session, all season.'}];
+
+const WU=[ // warm-ups per phase
+ [['Arm circles + band pull-aparts','2 min'],['PT activation: quad sets + ankle pumps','2 × 10']],
+ [['Easy stationary bike (if cleared)','5 min'],['Band pull-aparts + glute bridges','2 × 10']],
+ [['Bike or brisk walk','5 min'],['Leg swings, band walks, glute bridges','1 round']],
+ [['Dynamic warm-up: skips, lunges, leg swings','8 min'],['Band walks + single-leg balance','1 round']],
+ [['Injury-prevention warm-up: jog, skips, lunges, planks, balance','10 min']]];
+const CD=[['Cool-down: stretch + 2 min slow breathing','5 min']];
+
+// W[phase][weekday] ; weekday 0 = Sunday
+const W=[
+ [ // ---- Protect & activate (weeks 3–6)
+  {t:'Recovery day',m:30,b:[['Your PT home exercises','as prescribed'],['Ice + elevate if the knee is swollen','15 min'],['Upper-body + healthy-side stretches','10 min'],['Write down one win from this week','2 min']]},
+  {t:'Upper body push + core',m:45,b:[['Seated dumbbell shoulder press','4 × 8'],['Dumbbell chest press (bench or floor)','4 × 8'],['Seated overhead triceps extension','3 × 12'],['Seated med-ball rotational throws (shooting power)','3 × 8/side'],['Dead bug (healthy-leg reach only if needed)','3 × 8/side'],['Side-lying hip lifts (both sides)','3 × 12'],['Wall plank or forearm plank if comfortable','3 × 20 s']]},
+  {t:'Hips + PT program',m:35,b:[['PT program: quad sets, straight-leg raises, heel slides','as prescribed'],['Double-leg glute bridge (pain-free range)','3 × 10'],['Clamshells','3 × 12/side'],['Calf raises holding the counter','3 × 12'],['Seated band rows','3 × 12'],['Stationary bike, easy, only if your PT cleared it','10 min']]},
+  {t:'Upper body pull + core',m:45,b:[['Single-arm dumbbell row (bench supported)','4 × 8/side'],['Seated band woodchops (high to low)','3 × 10/side'],['Grip: seated farmer holds or towel squeezes','3 × 30 s'],['Band face pulls','3 × 12'],['Seated biceps curls','3 × 12'],['Band pull-aparts','3 × 15'],['Seated Pallof press','3 × 10/side'],['Curl-ups','3 × 12']]},
+  {t:'Upper-body conditioning',m:30,b:[['Seated circuit: punches, band rows, overhead press, band pull-aparts','30 s on / 30 s off × 10'],['Healthy-leg calf raises','3 × 15'],['PT straight-leg raises','as prescribed'],['Side-lying hip abduction','3 × 12/side']]},
+  {t:'Full-body circuit (seated & supported)',m:40,b:[['3 rounds: dumbbell press × 10, row × 10, dead bug × 8/side, side-lying hip lift × 12, band pull-apart × 15','3 rounds'],['PT program','as prescribed'],['Seated med-ball or ball tosses against a wall','3 × 20']]},
+  {t:'Mobility + stick skills',m:40,b:[['Seated stick work: cradling, quick-stick passes against a wall, both hands (extra off-hand reps)','15 min'],['Upper-back and shoulder mobility','8 min'],['Heel slides (PT)','as prescribed'],['Watch 10 min of game film: pick one thing to learn','10 min']]}],
+ [ // ---- Rebuild (weeks 7–12)
+  {t:'Recovery day',m:30,b:[['Easy walk or bike','15 min'],['Foam roll: upper back, hips, calves','8 min'],['Write down one win from this week','2 min']]},
+  {t:'Upper body push + core',m:40,b:[['Dumbbell bench press','3 × 10'],['Push-ups (incline if needed)','3 × 8–12'],['Standing dumbbell shoulder press','3 × 10'],['Bench dips','3 × 10'],['Front plank','3 × 30 s'],['Side plank','3 × 20 s/side']]},
+  {t:'Legs (PT-cleared) + bike',m:40,b:[['Stationary bike, steady','15 min'],['Mini squats to a comfortable depth','3 × 12'],['Glute bridges','3 × 12'],['Banded standing hip abduction','3 × 12/side'],['Calf raises','3 × 15'],['Low step-ups (4–6 in), if cleared','3 × 8/side']]},
+  {t:'Upper body pull + core',m:40,b:[['Lat pulldown or band pulldown','3 × 10'],['Dumbbell row','3 × 10/side'],['Face pulls','3 × 12'],['Biceps curls','3 × 12'],['Dead bug','3 × 10/side'],['Standing Pallof press','3 × 10/side'],['Band woodchops','3 × 10/side']]},
+  {t:'Legs + conditioning',m:35,b:[['Bike intervals: 30 s faster / 60 s easy','× 8'],['Wall sit to a comfortable depth','3 × 20–30 s'],['Hamstring curls (band or ball), if cleared','3 × 10'],['Single-leg balance, each leg','3 × 30 s']]},
+  {t:'Full-body circuit',m:40,b:[['3 rounds: box squat to bench × 10, push-ups × 10, dumbbell row × 10/side, glute bridge × 12, plank 30 s, bird dog × 8/side','3 rounds']]},
+  {t:'Mobility + wall ball',m:30,b:[['Wall ball standing still, no stepping, both hands (only if cleared to stand without the brace)','15 min'],['Hip and ankle mobility','10 min'],['Core: hollow hold','3 × 20 s']]}],
+ [ // ---- Strength (months 3–6)
+  {t:'Recovery day',m:30,b:[['Easy bike, swim or walk','20 min'],['Mobility flow','10 min']]},
+  {t:'Upper body push + core',m:45,b:[['Dumbbell bench press','4 × 8'],['Push-ups','3 × 10–15'],['Standing overhead press','3 × 8'],['Triceps rope or band pushdowns','3 × 12'],['Plank shoulder taps','3 × 20'],['Side plank','3 × 30 s/side']]},
+  {t:'Lower-body strength',m:45,b:[['Goblet or front squat','4 × 6–8'],['Dumbbell Romanian deadlift','4 × 8'],['Split squat (bodyweight, then dumbbells)','3 × 8/side'],['Single-leg glute bridge','3 × 10/side'],['Single-leg calf raises','3 × 12'],['Easy bike cool-down','5 min']]},
+  {t:'Upper body pull + core',m:40,b:[['Assisted pull-ups or lat pulldown','4 × 8'],['Dumbbell row','3 × 10/side'],['Face pulls','3 × 15'],['Biceps curls','3 × 12'],['Med-ball scoop toss against a wall (shooting power)','3 × 8/side'],['Pallof press','3 × 10/side'],['Lying leg raises','3 × 10']]},
+  {t:'Legs + conditioning',m:40,b:[['Step-ups','3 × 10/side'],['Hip thrusts','3 × 10'],['Lateral band walks','3 × 12 steps/side'],['Single-leg balance with reach','3 × 8/side'],['Bike or pool intervals (if cleared)','15 min']]},
+  {t:'Full-body circuit',m:40,b:[['4 rounds: goblet squat × 10, push-ups × 10, row × 10/side, step-up × 8/side, dead bug × 8/side, farmer carry 30 m','4 rounds']]},
+  {t:'Stick skills + mobility',m:35,b:[['Wall ball: 100 reps each hand, standing then walking','20 min'],['Mobility','10 min'],['Core finisher: side planks','3 × 30 s/side']]}],
+ [ // ---- Power & running (months 6–9)
+  {t:'Recovery day',m:30,b:[['Easy bike or swim','20 min'],['Foam roll + mobility','10 min']]},
+  {t:'Upper body + core',m:45,b:[['Dumbbell bench press','4 × 6–8'],['Pull-ups or pulldown','4 × 6–8'],['Push press','3 × 6'],['Face pulls','3 × 15'],['Med-ball rotational throws','3 × 8/side'],['Plank variations','3 × 40 s']]},
+  {t:'Strength + landing (if cleared)',m:45,b:[['Back or goblet squat','4 × 6'],['Romanian deadlift','4 × 8'],['Double-leg box jump, soft landing (PT-cleared)','3 × 5'],['Hamstring bridges or Nordic lowers','3 × 6'],['Single-leg balance on a pillow','3 × 30 s']]},
+  {t:'Upper body pull + core',m:40,b:[['Dumbbell row','4 × 8/side'],['Chin-up holds','3 × 15 s'],['Band pull-aparts','3 × 15'],['Dead bug with weight','3 × 10/side'],['Side plank with reach','3 × 8/side']]},
+  {t:'Run + agility (PT-cleared only)',m:40,b:[['Walk-jog intervals as your PT plan says','15–20 min'],['Agility ladder: in-outs, lateral steps','10 min'],['Deceleration drill: jog, slow to a stop over 3 steps','6 reps'],['Stick in hand: jog with cradle, catch and pass on the move','10 min'],['Cool-down walk','5 min']]},
+  {t:'Full-body power',m:40,b:[['Med-ball chest pass','3 × 8'],['Trap-bar or dumbbell deadlift','3 × 6'],['Lateral bounds, stick the landing (if cleared)','3 × 5/side'],['Push-ups','3 × 12'],['Farmer carry','3 × 30 m']]},
+  {t:'Lacrosse skills',m:40,b:[['Wall ball','20 min'],['Shooting on the move at jog pace, both hands (if cleared)','15 min'],['Dodging footwork at half speed (if cleared)','5 min'],['Mobility','5 min']]}],
+ [ // ---- Return to sport (months 9–12)
+  {t:'Recovery day',m:30,b:[['Easy spin or swim','20 min'],['Mobility + mindset: visualize a great game','10 min']]},
+  {t:'Upper strength + core',m:45,b:[['Bench press','4 × 6'],['Pull-ups','4 × 6–8'],['Overhead press','3 × 8'],['Rows','3 × 10'],['Anti-rotation core circuit','3 rounds']]},
+  {t:'Lower strength + plyometrics',m:45,b:[['Squat','4 × 5'],['Single-leg Romanian deadlift','3 × 8/side'],['Box jumps and single-leg hops (cleared)','4 × 4'],['Nordic hamstring lowers','3 × 5'],['Copenhagen side plank','3 × 15 s/side']]},
+  {t:'Prevention warm-up + cutting',m:40,b:[['Full injury-prevention warm-up','10 min'],['Planned cuts at 50 → 75 → 90% speed (cleared)','6 × each'],['Reactive agility: partner points, you go','8 reps'],['Cool-down','5 min']]},
+  {t:'D1 conditioning',m:45,b:[['Repeat sprints: 6 × 40 yd, 30 s rest','2 sets'],['300-yard shuttle (25 yd × 12), cleared athletes only','2 reps, 4 min rest'],['Shuttle runs (5–10–5)','6 reps'],['Core: plank series','5 min']]},
+  {t:'Full-body power',m:40,b:[['Power clean or med-ball slam','4 × 4'],['Bulgarian split squat','3 × 8/side'],['Push-ups','3 × 15'],['Lateral bounds','3 × 6/side'],['Farmer carry','3 × 40 m']]},
+  {t:'Lacrosse',m:45,b:[['Team practice, or skills: dodges, shooting on the run, ground balls, both hands (as cleared)','45 min'],['Prevention warm-up first, every time','10 min']]}]];
+
+const START='2026-12-06',END='2027-12-01';
+function d(s){return new Date(String(s).slice(0,10)+'T12:00:00')}
+window.WORKOUT_RANGE={start:START,end:END};
+window.workoutFor=function(day,surgery){
+  const n=Math.round((d(day)-d(surgery||'2026-11-13'))/864e5);
+  const pi=P.findIndex(p=>n<=p.upTo),ph=P[pi<0?P.length-1:pi],wd=d(day).getDay(),w=W[pi<0?P.length-1:pi][wd];
+  return {phase:ph.name,when:ph.when,note:ph.note,title:w.t,minutes:w.m,
+    blocks:(wd===0?[]:WU[pi<0?P.length-1:pi]).concat(w.b).concat(wd===0?[]:CD),wu:wd===0?0:WU[pi<0?P.length-1:pi].length,week:Math.floor(n/7)+1,rest:wd===0};
+};
+
+/* Rewards for finishing a workout. Most are original affirmations (no author).
+   The few attributed lines are ones we're confident about; verify any you plan to share widely. */
+window.AFFIRMATIONS=[
+ {q:'Strong knees are built one quiet rep at a time. Today counted.'},
+ {q:'You showed up when it would have been easy not to. That is what champions do.'},
+ {q:'The field will still be there. You are making sure you are ready for it.'},
+ {q:'Every small rep is a step back toward UMass.'},
+ {q:'Patience is a skill too, and you are getting really good at it.'},
+ {q:'Your comeback is being written right now, one workout at a time.'},
+ {q:'Tough days build tough athletes. You did the work anyway.'},
+ {q:'You are not starting over. You are starting stronger.'},
+ {q:'Discipline today, freedom on the field tomorrow.'},
+ {q:'Recovery is training. You trained today.'},
+ {q:'The best players are made in the moments nobody is watching.'},
+ {q:'Your body is healing and your mind is getting tougher. Both count.'},
+ {q:'Progress, not perfection. Today was progress.'},
+ {q:'You are the kind of teammate who does the hard stuff without being asked.'},
+ {q:'Brick by brick. Rep by rep. Day by day.'},
+ {q:'Confidence comes from preparation, and you just prepared.'},
+ {q:'Somewhere a future teammate is going to be glad you worked this hard.'},
+ {q:'You chose effort over excuses today.'},
+ {q:'Small wins stack up into big comebacks.'},
+ {q:'Rest, recover, repeat. You are doing it right.'},
+ {q:'Your future self just said thank you.'},
+ {q:'Grit looks a lot like what you did today.'},
+ {q:'One more day closer to game day.'},
+ {q:'You are allowed to be proud of the boring work. It is what wins.'},
+ {q:'Pressure is a privilege.',a:'Billie Jean King',src:'title of her 2008 book'},
+ {q:'Make failure your fuel.',a:'Abby Wambach',src:'2018 Barnard commencement / Wolfpack'},
+ {q:'Champion each other.',a:'Abby Wambach',src:'Wolfpack'},
+ {q:"I'm not the next Usain Bolt or Michael Phelps. I'm the first Simone Biles.",a:'Simone Biles',src:'2016'}];
+window.affirmationFor=function(day){const n=Math.round((d(day)-d(START))/864e5);const A=window.AFFIRMATIONS;return A[((n*7)%A.length+A.length)%A.length]};
+})();
