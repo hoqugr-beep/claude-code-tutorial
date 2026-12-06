@@ -154,9 +154,9 @@ window.QUOTES=[
  {q:'I want it to read ‘my players loved me.’',a:'Bill Tierney',r:'Hall of Fame men’s lacrosse coach',w:0,src:'Inside Lacrosse'},
  {q:'I feel like every opportunity has to be treated as sacred.',a:'Joe Nardella',r:'pro lacrosse player, back from two ACL tears',w:0,src:'Inside Lacrosse (2024)'},
  {q:'This is going to be a blessing in disguise.',a:'Joe Nardella',r:'pro lacrosse player, back from two ACL tears',w:0,src:'Inside Lacrosse (2024)'}];
-/* Quote of the week: changes every Monday. A quote is not reused within 26 weeks (6 months),
+/* Quote of the week: changes every Sunday and is shown on the Sunday workout only. A quote is not reused within 26 weeks (6 months),
    nobody appears in back-to-back weeks, and women's voices come first (men fill in). */
-const WEEK0=d('2026-11-30'); // the Monday of the week containing Dec 6 2026
+const WEEK0=d('2026-12-06'); // Sunday Dec 6 2026, the first workout day; weeks run Sunday-Saturday
 const WSCHED=(function(){const Q=window.QUOTES,weeks=Math.floor((d(END)-WEEK0)/864e5/7)+1,lastQ=new Map(),lastP={},out=[];let prev=null;
   for(let w=0;w<weeks;w++){const ok=q=>q.a!==prev&&(!lastQ.has(q)||w-lastQ.get(q)>=26),lru=(x,y)=>((lastP[x.a]??-99)-(lastP[y.a]??-99))||((lastQ.has(x)?lastQ.get(x):-99)-(lastQ.has(y)?lastQ.get(y):-99));
     let c=Q.filter(q=>q.w&&ok(q)).sort(lru);if(!c.length)c=Q.filter(q=>!q.w&&ok(q)).sort(lru);if(!c.length)c=Q.filter(q=>q.a!==prev).sort(lru);

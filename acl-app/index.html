@@ -539,7 +539,7 @@ function openWorkout(day){
   $('scrim').hidden=false;
   if(day===WORKOUT_RANGE.start){let seen=false;try{seen=sessionStorage.getItem('day1')==='1';sessionStorage.setItem('day1','1')}catch(e){}if(!seen)setTimeout(()=>confetti(true),700)}
 }
-function qweekCard(day){const q=quoteFor(day);return q?'<div class="qweek"><div class="qlab">Lacrosse quote of the week</div><p>“'+esc(q.q)+'”</p><small>— '+esc(q.a)+(q.r?', '+esc(q.r):'')+'</small></div>':''}
+function qweekCard(day){if(D(day).getDay()!==0)return '';const q=quoteFor(day);return q?'<div class="qweek"><div class="qlab">Lacrosse quote of the week</div><p>“'+esc(q.q)+'”</p><small>— '+esc(q.a)+(q.r?', '+esc(q.r):'')+'</small></div>':''}
 function workoutDone(day,before){
   const st=wstats(),a=affirmationFor(day),now=earnedBadges(),fresh=BADGES.filter(x=>now.has(x[0])&&!before.has(x[0]));celebrating=true;
   $('sheet').className='sheet cele';$('sheet').style.removeProperty('--k');
