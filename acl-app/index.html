@@ -145,6 +145,8 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
 .cal button.future{opacity:.75}
 .cal button.done::after{content:"✓";position:absolute;right:4px;top:1px;font-size:10px}
 .cal button.noted::before{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--gold)}
+.cal button .ptm{position:absolute;left:4px;bottom:3px;font-size:10px;font-weight:800;color:var(--turf)}
+.cal button.done .ptm{color:#fff}
 .calkey{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
 .calkey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .wkhero{margin:-22px -20px 14px;padding:22px 20px 18px;border-radius:22px 22px 0 0;color:#fff;background:var(--k);position:relative;overflow:hidden}
@@ -237,7 +239,6 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
     <div class="queue pay" id="payBox" hidden><h2>Rewards to pay</h2><div id="payList"></div></div>
     <div class="block">
       <h2>Today</h2>
-      <button class="ptbtn" id="ptBtn"><span class="tick" id="ptTick"></span><span><strong id="ptTitle">Did my PT today</strong><small id="ptSub">Tap when the home exercises are done</small></span></button>
       <button class="wkbtn" id="wkToday"></button>
     </div>
     <div class="block">
@@ -249,7 +250,7 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
       <div class="calhead"><button class="calnav" id="calPrev" aria-label="Previous month">‹</button><b id="calTitle"></b><button class="calnav" id="calNext" aria-label="Next month">›</button></div>
       <div class="cal" id="cal"></div>
       <div class="calkey" id="calTypes"></div>
-      <div class="calkey"><span><i style="background:var(--turf)"></i>Done</span><span><i style="box-shadow:inset 0 0 0 2px var(--maroon)"></i>Today</span><span><i style="background:var(--gold);border-radius:50%"></i>Has notes</span></div>
+      <div class="calkey"><span><i style="background:var(--turf)"></i>Done</span><span><i style="box-shadow:inset 0 0 0 2px var(--maroon)"></i>Today</span><span><i style="background:var(--gold);border-radius:50%"></i>Has notes</span><span><i style="background:var(--turf);border-radius:50%;color:#fff;font-size:9px;line-height:11px;text-align:center;font-style:normal">✓</i>PT done</span></div>
     </div>
     <div class="block">
       <h2>Video clips</h2>
@@ -422,12 +423,6 @@ function render(){
   const owed=S.milestones.filter(m=>m.status==='approved'&&m.reward&&!m.paid_at);
   $('payBox').hidden=!(role==='parent'&&owed.length);
   $('payList').innerHTML=owed.map(m=>'<div class="q"><strong>'+esc(m.reward)+'</strong><div class="small">'+esc(m.title)+' · unlocked '+mdT(m.approved_at)+'</div><div class="btns" style="margin-top:8px"><button class="btn" data-paid="'+esc(m.id)+'">Mark paid</button></div></div>').join('');
-  // today
-  $('ptBtn').style.display=role==='coach'?'none':'';
-  const did=S.entries.some(e=>e.pt&&e.day===key(new Date()));
-  $('ptBtn').classList.toggle('done',did);$('ptTick').textContent=did?'✓':'';
-  $('ptTitle').textContent=did?'PT done today':'Did my PT today';
-  $('ptSub').textContent='Tap when the home exercises are done';
   // up next
   const nx=ms.find(m=>m.status!=='approved'),nd=dates().find(m=>m.status!=='approved');
   $('next').innerHTML=(nx?'<div class="lab">'+(nx.status==='claimed'?'Waiting for a parent’s OK':'Next goal · '+usually(nx).toLowerCase())+'</div><h3>'+esc(nx.title)+'</h3><p>'+esc(nx.descr||'')+'</p>'+rewardTag(nx)+'<div class="btns">'+actions(nx)+'</div>':'<h3>Every goal is done.</h3><p>What a season.</p>')+
@@ -664,13 +659,14 @@ function renderWorkouts(){
   for(let n=1;n<=days;n++){const dk=key(new Date(calY,calM,n,12)),lg2=wlog(dk);
     if(!inRange(dk)){h+='<button class="out" disabled>'+n+'</button>';continue}
     const c=[dk>t?'future':'',dk===t?'today':'',lg2?.done?'done':'',lg2?.notes?'noted':''].filter(Boolean).join(' ');
-    const kd=kindOf(dk);h+='<button class="'+c+'" style="--k:'+kd.c+'" data-wk="'+dk+'" aria-label="'+md(dk)+', '+kd.n+(lg2?.done?', done':'')+'">'+n+'<span class="ci">'+(lg2?.done?'':kd.i)+'</span></button>'}
+    const pt2=(S.entries||[]).some(e=>e.pt&&e.day===dk);
+    const kd=kindOf(dk);h+='<button class="'+c+'" style="--k:'+kd.c+'" data-wk="'+dk+'" aria-label="'+md(dk)+', '+kd.n+(lg2?.done?', done':'')+(pt2?', PT done':'')+'">'+n+'<span class="ci">'+(lg2?.done?'':kd.i)+'</span>'+(pt2?'<span class="ptm">✓</span>':'')+'</button>'}
   $('cal').innerHTML=h;
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderWorkouts()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderWorkouts()};
 function openWorkout(day){
-  const w=workoutFor(day,S.settings?.surgery_date),lg=wlog(day),t=key(new Date()),future=day>t;openId=null;
+  const w=workoutFor(day,S.settings?.surgery_date),lg=wlog(day),t=key(new Date()),future=day>t,ptDone=(S.entries||[]).some(e=>e.pt&&e.day===day);openId=null;
   const who=lg?.updated_by==='parent'?'Parent':her();
   const kd=kindOf(day),PH=['Protect & activate','Rebuild','Strength','Power & running','Return to sport'],pi=PH.indexOf(w.phase);
   const nWU=w.wu||0;
@@ -681,6 +677,7 @@ function openWorkout(day){
    '<ul class="wklist">'+w.blocks.map((b,i)=>'<li class="'+(i<nWU?'wu':i===w.blocks.length-1&&!w.rest?'cd':'')+'"><span>'+esc(b[0])+(b[2]?'<em class="knee">'+esc(b[2]==='pt'?kneePT:kneeTag)+'</em>':'')+(b[3]?'<a class="showme" href="https://www.youtube.com/watch?v='+encodeURIComponent(b[3])+'" target="_blank" rel="noopener noreferrer">▶ Show me</a>':'')+'</span><span class="dose">'+esc(b[1])+'</span></li>').join('')+'</ul>'+
    '<p class="small" style="margin-top:10px">'+esc(w.note)+' If something hurts or the left knee swells, stop and check with your PT.</p>'+
    (lg?.done?'<div class="prize" style="margin:6px 0">✓ Done '+mdT(lg.done_at)+'</div>':'')+
+   (role==='coach'?'<p class="small" style="margin-top:12px">PT: '+(ptDone?'done ✓':'not marked')+'</p>':future?'<p class="small" style="margin-top:12px">You can check PT off on the day.</p>':'<button class="ptbtn'+(ptDone?' done':'')+'" data-ptday="'+day+'" style="margin-top:12px"><span class="tick">'+(ptDone?'✓':'')+'</span><span><strong>'+(ptDone?'PT done':'Did my PT')+'</strong><small>'+(ptDone?'Tap to undo':'Tap when the home exercises are done')+'</small></span></button>')+
    '<label for="wkNotes" style="margin-top:12px">What I did</label><textarea id="wkNotes" maxlength="2000" placeholder="Sets, weights, swaps, how the knee felt…"'+(role==='coach'?' disabled':'')+'>'+esc(lg?.notes||'')+'</textarea>'+
    (lg?.notes?'<p class="small">Last saved by '+esc(who)+'</p>':'')+
    '<div class="btns">'+(role==='coach'?'<span class="small">Read-only — this is '+esc(her())+'’s log.</span>':(future?'<span class="small">You can check it off on the day.</span><button class="btn alt" data-wksave="'+day+'">Save notes</button>':
@@ -781,6 +778,10 @@ document.addEventListener('click',async e=>{
   else if(d.wkdone){if(await act('save_workout',{p_day:d.wkdone,p_done:true,p_notes:$('wkNotes')?.value||''}))workoutDone(d.wkdone)}
   else if(d.wksave){const lg=wlog(d.wksave);if(await act('save_workout',{p_day:d.wksave,p_done:!!lg?.done,p_notes:$('wkNotes')?.value||''})){openWorkout(d.wksave);notice('Notes saved.')}}
   else if(d.wkundo){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}if(await act('save_workout',{p_day:d.wkundo,p_done:false,p_notes:$('wkNotes')?.value||''}))openWorkout(d.wkundo)}
+  else if(d.ptday){const day=d.ptday;b.disabled=true;const ptDone=(S.entries||[]).some(e=>e.pt&&e.day===day);
+    if(ptDone){const ids=(S.entries||[]).filter(e=>e.pt&&e.day===day).map(e=>e.id);let ok=true;for(const id of ids){try{await rpc('delete_entry',{p_id:id})}catch(e){ok=false}}if(ok){await load();b.classList.remove('done');b.querySelector('.tick').textContent='';b.querySelector('strong').textContent='Did my PT';b.querySelector('small').textContent='Tap when the home exercises are done';notice('PT unchecked for '+md(day)+'.')}else notice('Couldn’t undo PT, try again.')}
+    else if(await act('post_entry',{p_day:day,p_pt:true,p_bend:null,p_pain:null,p_swell:'',p_body:''})){b.classList.add('done');b.querySelector('.tick').textContent='✓';b.querySelector('strong').textContent='PT done';b.querySelector('small').textContent='Tap to undo';confetti(false)}
+    b.disabled=false}
   else if(d.paid){if(await act('mark_paid',{p_id:d.paid})){confetti(false);notice('Marked paid. '+her()+' will see it the next time she opens the app.')}}
   else if(d.unpaid){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}await act('unmark_paid',{p_id:d.unpaid})}
   else if(d.savereward){if(await act('set_reward',{p_id:d.savereward,p_reward:$('rwIn').value}))notice('Secret reward saved.')}
@@ -790,8 +791,6 @@ document.addEventListener('click',async e=>{
   else if(d.delclip){if(d.sure!=='1'){d.sure='1';b.textContent='tap again to delete';return}
     try{const p=await rpc('delete_clip',{p_id:+d.delclip});if(p){try{await sb('object/clips/'+encodeURIComponent(p),{method:'DELETE'})}catch(e){}}await load()}catch(e){notice('Couldn’t delete: '+e.message)}closeSheet()}
 });
-$('ptBtn').addEventListener('click',async()=>{if(role==='coach')return;if($('ptBtn').classList.contains('done'))return;
-  if(await act('post_entry',{p_day:key(new Date()),p_pt:true,p_bend:null,p_pain:null,p_swell:'',p_body:''})){confetti(false)}});
 const num=(el,max)=>{const v=el.value.trim();if(v==='')return null;const n=Math.round(+v);return isFinite(n)?Math.max(0,Math.min(max,n)):null};
 $('noteForm').addEventListener('submit',async e=>{e.preventDefault();if(role==='coach')return;
   const a={p_day:key(new Date()),p_pt:false,p_bend:num($('nBend'),160),p_pain:num($('nPain'),10),p_swell:$('nSwell').value,p_body:$('nText').value.trim()};
