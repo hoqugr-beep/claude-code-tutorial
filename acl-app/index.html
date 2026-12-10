@@ -76,8 +76,6 @@ h2{font-family:Graduate,Archivo,sans-serif;font-weight:400;font-size:24px;margin
 .queue.pay{border-color:var(--turf)}
 .paid{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px;background:var(--turf);color:#fff;margin-left:6px}
 .owed{display:inline-flex;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px;border:2px dashed var(--line);color:var(--mute);margin-left:6px}
-.tally{margin:10px 2px 0;font-size:15px;color:var(--mute)}
-.tally b{color:var(--ink)}
 textarea,input,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 textarea:focus,input:focus,select:focus{outline:none;border-color:var(--turf)}
@@ -93,6 +91,11 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
 .chip{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px;margin:4px 6px 0 0;background:var(--surface)}
 .x{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:0 0 0 8px}
 .empty{color:var(--mute)}
+/* video clips */
+.clip{display:grid;gap:8px}
+.clip video{width:100%;border-radius:14px;background:#000;display:block;max-height:420px}
+.clip .cap{font-weight:700}
+.clip .meta{font-size:13px;color:var(--mute)}
 .notice{margin-top:14px;border-radius:12px;padding:10px 14px;background:var(--chalk);color:var(--ink);font-weight:600}
 .small{font-size:13px;color:var(--mute)}
 .settings{border-top:1px solid var(--line);padding-top:20px;margin-top:10px}
@@ -217,6 +220,7 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
   </div>
   <div class="fieldbox"><svg id="field" role="group" aria-label="Milestone field. Tap a spot to open it."></svg></div>
   <p class="hint" id="hint">Tap any spot on the field.</p>
+  <div id="coachStatus" hidden style="margin-top:10px;font-size:14px"></div>
   <div class="notice" id="notice" hidden></div>
 </div></header>
 
@@ -227,7 +231,6 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
     <div class="block">
       <h2>Today</h2>
       <button class="ptbtn" id="ptBtn"><span class="tick" id="ptTick"></span><span><strong id="ptTitle">Did my PT today</strong><small id="ptSub">Tap when the home exercises are done</small></span></button>
-      <p class="tally" id="tally" hidden></p>
       <button class="wkbtn" id="wkToday"></button>
     </div>
     <div class="block">
@@ -240,6 +243,20 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
       <div class="cal" id="cal"></div>
       <div class="calkey" id="calTypes"></div>
       <div class="calkey"><span><i style="background:var(--turf)"></i>Done</span><span><i style="box-shadow:inset 0 0 0 2px var(--maroon)"></i>Today</span><span><i style="background:var(--gold);border-radius:50%"></i>Has notes</span></div>
+    </div>
+    <div class="block">
+      <h2>Video clips</h2>
+      <p class="small" style="margin-top:-6px">Short clips from training and PT.</p>
+      <div class="feed" id="clipList" style="margin-top:14px"></div>
+      <div id="clipUp" hidden style="margin-top:14px">
+        <label for="clipFile">Add a clip</label>
+        <input id="clipFile" type="file" accept="video/*">
+        <label for="clipCap" style="margin-top:10px">Caption</label>
+        <input id="clipCap" maxlength="120" placeholder="e.g. First jog — week 12">
+        <div class="btns"><button class="btn" id="clipBtn">Upload clip</button><span class="small" id="clipMsg"></span></div>
+        <p class="small">Up to 50 MB per clip. Small clips keep the app fast and stay inside the free storage limit (1 GB total).</p>
+        <p class="small" id="clipNote" hidden>Clips you add need Dad’s approval before Coach Jana can see them.</p>
+      </div>
     </div>
   </section>
   <section>
@@ -293,7 +310,8 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
 <script src="workouts.js"></script>
 <script>
 {
-const API='https://cecfxssvnilpffismajp.supabase.co/rest/v1/rpc/';
+const SB='https://cecfxssvnilpffismajp.supabase.co';
+const API=SB+'/rest/v1/rpc/';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlY2Z4c3N2bmlscGZmaXNtYWpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzg3MzEsImV4cCI6MjExMTcxNDczMX0.6LPwOuupinvATAoxZfGHl0qdPL9Eoq466gW6zQH1BeA';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -316,6 +334,36 @@ async function rpc(fn,args){
   return t?JSON.parse(t):null;
 }
 const notice=t=>{$('notice').textContent=t||'';$('notice').hidden=!t};
+/* video clips: raw Storage calls with the anon key (bucket 'clips' is private;
+   playback uses signed URLs minted here, 1-year expiry, so files stay private) */
+const CLIP_MAX=50*1024*1024; // 50 MB per clip
+const clipUrls=new Map();
+async function sb(path,opts){
+  const r=await fetch(SB+'/storage/v1/'+path,{...(opts||{}),headers:{apikey:ANON,Authorization:'Bearer '+ANON,...(opts?.headers||{})}});
+  const t=await r.text();
+  if(!r.ok){let m='';try{m=JSON.parse(t).message}catch(e){}throw new Error(m||'HTTP '+r.status)}
+  return t?JSON.parse(t):null;
+}
+async function clipUrl(p){
+  if(clipUrls.has(p))return clipUrls.get(p);
+  const d=await sb('object/sign/clips/'+encodeURIComponent(p),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:31536000})});
+  const u=SB+'/storage/v1'+d.signedURL;clipUrls.set(p,u);return u;
+}
+async function uploadClip(){
+  const f=$('clipFile').files[0],msg=$('clipMsg');
+  if(!f){msg.textContent='Pick a video first.';return}
+  if(!/^video\//.test(f.type||'')){msg.textContent='That file is not a video.';return}
+  if(f.size>CLIP_MAX){msg.textContent='Too big — 50 MB max. Trim it in Photos first.';return}
+  const ext=(f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
+  const path='clip-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.'+ext;
+  msg.textContent='Uploading…';$('clipBtn').disabled=true;
+  try{
+    await sb('object/clips/'+path,{method:'POST',headers:{'Content-Type':f.type||'video/mp4'},body:f});
+    await rpc('add_clip',{p_path:path,p_caption:$('clipCap').value.trim()});
+    $('clipFile').value='';$('clipCap').value='';msg.textContent='Uploaded.';await load();
+  }catch(e){msg.textContent='Couldn’t upload: '+e.message}
+  $('clipBtn').disabled=false;
+}
 async function act(fn,args){if(busy)return false;busy=true;try{await rpc(fn,args);await load();return true}catch(e){notice('Couldn’t save: '+e.message);return false}finally{busy=false}}
 async function load(){
   try{S=await rpc('get_state');role=S.role;notice('');$('app').hidden=false;$('gate').hidden=true;render();if(openId)openSpot(openId);revealNext()}
@@ -329,30 +377,46 @@ const usually=m=>m.typical?'Usually '+m.typical.replace(/^W/,'w').replace(/^M/,'
 const daysTo=s=>Math.round((D(s)-D(S.today))/864e5);
 const her=()=>S.settings?.name||'Her';
 function streak(){const pt=new Set(S.entries.filter(e=>e.pt).map(e=>e.day));let n=0;const d=D(S.today);if(!pt.has(key(d)))d.setDate(d.getDate()-1);while(pt.has(key(d))){n++;d.setDate(d.getDate()-1)}return n}
+function lastUpdated(){
+  const ts=[];
+  (S.entries||[]).forEach(e=>{if(e.at)ts.push(new Date(e.at))});
+  S.milestones.forEach(m=>{if(m.claimed_at)ts.push(new Date(m.claimed_at));if(m.approved_at)ts.push(new Date(m.approved_at))});
+  (S.workouts||[]).forEach(w=>{if(w.done_at)ts.push(new Date(w.done_at));if(w.updated_at)ts.push(new Date(w.updated_at))});
+  (S.clips||[]).forEach(c=>{if(c.created_at)ts.push(new Date(c.created_at))});
+  if(!ts.length)return '—';
+  const d=new Date(Math.max.apply(null,ts));
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+}
 
 function render(){
   const cfg=S.settings||{},ms=field();
   $('title').textContent=cfg.name?cfg.name+'’s Comeback':'The Comeback';document.title=$('title').textContent;
   $('season').textContent='Dec 1 2026 – Dec 1 2027'+(cfg.sport?' · '+cfg.sport:'');
-  $('who').textContent=role==='parent'?'Parent':her();
+  $('who').textContent=role==='parent'?'Parent':role==='coach'?'Coach Jana':her();
   const days=Math.floor((D(S.today)-D(cfg.surgery_date||S.today))/864e5);$('sWeek').textContent=Math.floor(days/7)+1;
   $('sStreak').textContent=streak();
   const um=S.milestones.find(m=>m.id==='umass'),left=um?Math.round((D(um.target_date)-D(S.today))/864e5):null;
   $('sSign').textContent=um?.status==='approved'?'Signed':left==null?'–':left>0?left+'d':'Today';
-  $('hint').textContent=role==='parent'?'Circles are goals she hits; diamonds on the sideline are dates. Tap any one to set its secret reward.':'Circles are goals, diamonds on the sideline are big dates. Tap one to open it. Hit a goal? Tap “I did it!”';
+  $('hint').textContent=role==='coach'?'Watching Quinn’s comeback — tap any spot to see the goal, and scroll down for her video clips.':role==='parent'?'Circles are goals she hits; diamonds on the sideline are dates. Tap any one to set its secret reward.':'Circles are goals, diamonds on the sideline are big dates. Tap one to open it. Hit a goal? Tap “I did it!”';
+  // coach status: phase, next goal, latest bend, surgery as context, last updated
+  const cs=$('coachStatus');
+  if(role==='coach'){
+    cs.hidden=false;
+    const nx=ms.find(m=>m.status!=='approved');
+    const bend=(S.entries.find(e=>e.bend!=null)||{}).bend;
+    cs.innerHTML='<div style="font-weight:800">Phase: '+esc(workoutFor(S.today,cfg.surgery_date).phase)+' · Next: '+esc(nx?nx.title:'All goals done')+' · Latest bend: '+(bend!=null?bend+'°':'—')+'</div>'+
+      '<div style="opacity:.85;margin-top:2px">Surgery '+(cfg.surgery_date?md(cfg.surgery_date):'—')+' · Last updated '+lastUpdated()+'</div>';
+  }else cs.hidden=true;
   // queue
   const pend=S.milestones.filter(m=>m.status==='claimed');
   $('queue').hidden=!(role==='parent'&&pend.length);
   $('queueList').innerHTML=pend.map(m=>'<div class="q"><strong>'+esc(m.title)+'</strong><div class="small">'+esc(her())+' says she did it · '+mdT(m.claimed_at)+(m.reward?' · reward: '+esc(m.reward):' · no reward set')+'</div><div class="btns" style="margin-top:8px"><button class="btn" data-approve="'+esc(m.id)+'">Approve &amp; unlock</button><button class="btn alt" data-unclaim="'+esc(m.id)+'">Not yet</button></div></div>').join('');
-  // rewards to pay (parent) + tally (both)
-  const won=S.milestones.filter(m=>m.status==='approved'&&m.reward),owed=won.filter(m=>!m.paid_at),paidL=won.filter(m=>m.paid_at);
-  const cash=a=>a.reduce((t,m)=>{const x=/^\$\s?(\d+(?:\.\d+)?)/.exec(m.reward||'');return t+(x?+x[1]:0)},0);
-  const fmtR=a=>{const c=cash(a),n=a.filter(m=>!/^\$\s?\d/.test(m.reward||'')).length;return [c?'$'+c:'',n?n+(n>1?' treats':' treat'):''].filter(Boolean).join(' + ')||'0'};
+  // rewards to pay (parent only; the points tally is gone)
+  const owed=S.milestones.filter(m=>m.status==='approved'&&m.reward&&!m.paid_at);
   $('payBox').hidden=!(role==='parent'&&owed.length);
   $('payList').innerHTML=owed.map(m=>'<div class="q"><strong>'+esc(m.reward)+'</strong><div class="small">'+esc(m.title)+' · unlocked '+mdT(m.approved_at)+'</div><div class="btns" style="margin-top:8px"><button class="btn" data-paid="'+esc(m.id)+'">Mark paid</button></div></div>').join('');
-  $('tally').hidden=!won.length;
-  $('tally').innerHTML=role==='parent'?'Paid so far: <b>'+fmtR(paidL)+'</b> · still to pay: <b>'+fmtR(owed)+'</b>':'Rewards paid: <b>'+fmtR(paidL)+'</b>'+(owed.length?' · on the way: <b>'+fmtR(owed)+'</b>':'');
   // today
+  $('ptBtn').style.display=role==='coach'?'none':'';
   const did=S.entries.some(e=>e.pt&&e.day===key(new Date()));
   $('ptBtn').classList.toggle('done',did);$('ptTick').textContent=did?'✓':'';
   $('ptTitle').textContent=did?'PT done today':'Did my PT today';
@@ -365,12 +429,17 @@ function render(){
   $('feed').innerHTML=S.entries.length?S.entries.slice(0,60).map(e=>{const p=e.who==='parent',nm=p?'Parent':her();
     const chips=[e.pt?'PT done':'',e.bend!=null?e.bend+'° bend':'',e.pain!=null?'pain '+e.pain+'/10':'',e.swell?'swelling: '+e.swell:''].filter(Boolean);
     return '<div class="note"><div class="av" style="background:'+(p?'var(--ink)':'var(--turf)')+'">'+esc(nm[0])+'</div><div><div class="meta"><b>'+esc(nm)+'</b>'+md(e.day)+(e.who===role?'<button class="x" data-dele="'+esc(e.id)+'">delete</button>':'')+'</div>'+(e.body?'<p>'+esc(e.body)+'</p>':'')+chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('')+'</div></div>'}).join(''):'<p class="empty">No notes yet.</p>';
+  $('noteForm').style.display=role==='coach'?'none':'';
+  $('clipUp').hidden=role==='coach';
+  $('clipNote').hidden=role!=='kid';
+  renderClips();
   // parent settings
   $('settings').hidden=role!=='parent';
   if(role==='parent'&&!$('setForm').contains(document.activeElement)){$('stName').value=cfg.name||'';$('stSport').value=cfg.sport||'';$('stSurg').value=cfg.surgery_date||'';$('stBday').value=cfg.birthday||''}
   drawField();renderWorkouts();renderExtras();
 }
 function rewardTag(m){
+  if(role==='coach')return '';
   if(role==='parent')return m.reward?'<span class="prize">🎁 '+esc(m.reward)+'</span>'+(m.status==='approved'?paidTag(m):''):'<span class="mystery">No secret reward yet</span>';
   if(m.status==='approved'&&m.reward)return '<span class="prize">🎁 '+esc(m.reward)+'</span>'+paidTag(m);
   return m.has_reward?'<span class="mystery">🔒 Mystery reward</span>':'';
@@ -378,12 +447,29 @@ function rewardTag(m){
 function paidTag(m){return m.paid_at?'<span class="paid">✓ Paid '+mdT(m.paid_at)+'</span>':'<span class="owed">'+(role==='parent'?'Not paid yet':'On the way')+'</span>'}
 function payBtn(m){if(role!=='parent'||m.status!=='approved'||!m.reward)return '';return m.paid_at?'<button class="btn alt" data-unpaid="'+esc(m.id)+'">Undo paid</button>':'<button class="btn" data-paid="'+esc(m.id)+'">Mark paid</button>'}
 function actions(m){
+  if(role==='coach')return '';
   if(m.kind==='date'&&m.status!=='approved')return '<span class="small">Unlocks by itself on '+md(m.target_date)+'</span>';
   if(role==='kid'){if(m.status==='open')return '<button class="btn'+(m.id==='umass'?' big':'')+'" data-claim="'+esc(m.id)+'">I did it!</button>';if(m.status==='claimed')return '<button class="btn alt" data-unclaim="'+esc(m.id)+'">Undo</button>';return ''}
   if(m.kind==='date')return '';
   if(m.status==='approved')return '<button class="btn alt" data-reopen="'+esc(m.id)+'">Undo</button>';
   if(m.status==='claimed')return '<button class="btn" data-approve="'+esc(m.id)+'">Approve &amp; unlock</button><button class="btn alt" data-unclaim="'+esc(m.id)+'">Not yet</button>';
   return '<button class="btn" data-approve="'+esc(m.id)+'">Mark done</button>';
+}
+
+/* ---------- video clips: standalone library, newest first ---------- */
+function renderClips(){
+  const list=$('clipList'),clips=S.clips||[];
+  if(!clips.length){list.innerHTML='<p class="empty">No clips yet.'+(role==='coach'?'':' Add the first one below.')+'</p>';return}
+  list.innerHTML=clips.map(c=>{const nm=c.uploaded_by==='parent'?'Parent':her();
+    const pend=!c.approved;
+    return '<div class="clip"><video data-cpath="'+esc(c.path)+'" controls preload="metadata" playsinline></video>'+
+    (c.caption?'<div class="cap">'+esc(c.caption)+'</div>':'')+
+    '<div class="meta">'+esc(nm)+' · '+mdT(c.created_at)+(role!=='coach'?'<button class="x" data-delclip="'+c.id+'">delete</button>':'')+'</div>'+
+    (pend?'<div class="meta">'+(role==='parent'?'<button class="x" data-approveclip="'+c.id+'">approve</button>':'Waiting for Dad’s approval')+'</div>':'')+'</div>'}).join('');
+  list.querySelectorAll('video[data-cpath]').forEach(async v=>{
+    try{v.src=await clipUrl(v.dataset.cpath)}
+    catch(e){v.insertAdjacentHTML('afterend','<p class="small">This clip couldn’t load.</p>')}
+  });
 }
 
 /* ---------- the field: drawn after Garber Field (women's lacrosse markings) ---------- */
@@ -530,10 +616,10 @@ function openWorkout(day){
    '<ul class="wklist">'+w.blocks.map((b,i)=>'<li class="'+(i<nWU?'wu':i===w.blocks.length-1&&!w.rest?'cd':'')+'"><span>'+esc(b[0])+(b[2]?'<em class="knee">'+esc(b[2]==='pt'?kneePT:kneeTag)+'</em>':'')+(b[3]?'<a class="showme" href="https://www.youtube.com/watch?v='+encodeURIComponent(b[3])+'" target="_blank" rel="noopener noreferrer">▶ Show me</a>':'')+'</span><span class="dose">'+esc(b[1])+'</span></li>').join('')+'</ul>'+
    '<p class="small" style="margin-top:10px">'+esc(w.note)+' If something hurts or the left knee swells, stop and check with your PT.</p>'+
    (lg?.done?'<div class="prize" style="margin:6px 0">✓ Done '+mdT(lg.done_at)+'</div>':'')+
-   '<label for="wkNotes" style="margin-top:12px">What I did</label><textarea id="wkNotes" maxlength="2000" placeholder="Sets, weights, swaps, how the knee felt…">'+esc(lg?.notes||'')+'</textarea>'+
+   '<label for="wkNotes" style="margin-top:12px">What I did</label><textarea id="wkNotes" maxlength="2000" placeholder="Sets, weights, swaps, how the knee felt…"'+(role==='coach'?' disabled':'')+'>'+esc(lg?.notes||'')+'</textarea>'+
    (lg?.notes?'<p class="small">Last saved by '+esc(who)+'</p>':'')+
-   '<div class="btns">'+(future?'<span class="small">You can check it off on the day.</span><button class="btn alt" data-wksave="'+day+'">Save notes</button>':
-     (lg?.done?'<button class="btn alt" data-wksave="'+day+'">Save notes</button><button class="btn alt" data-wkundo="'+day+'">Undo done</button>':'<button class="btn big" data-wkdone="'+day+'">I did it!</button><button class="btn alt" data-wksave="'+day+'">Save notes</button>'))+'</div>'+
+   '<div class="btns">'+(role==='coach'?'<span class="small">Read-only — this is '+esc(her())+'’s log.</span>':(future?'<span class="small">You can check it off on the day.</span><button class="btn alt" data-wksave="'+day+'">Save notes</button>':
+     (lg?.done?'<button class="btn alt" data-wksave="'+day+'">Save notes</button><button class="btn alt" data-wkundo="'+day+'">Undo done</button>':'<button class="btn big" data-wkdone="'+day+'">I did it!</button><button class="btn alt" data-wksave="'+day+'">Save notes</button>')))+'</div>'+
    '<div class="btns"><button class="btn alt" data-close="1">Close</button></div>';
   $('scrim').hidden=false;
   if(day===WORKOUT_RANGE.start){let seen=false;try{seen=sessionStorage.getItem('day1')==='1';sessionStorage.setItem('day1','1')}catch(e){}if(!seen)setTimeout(()=>confetti(true),700)}
@@ -566,12 +652,14 @@ function renderExtras(){
 document.addEventListener('click',e=>{const c=e.target.closest('[data-wk]');if(c&&!c.disabled)openWorkout(c.dataset.wk)});
 function openSpot(id){
   const m=S.milestones.find(x=>x.id===id);if(!m){closeSheet();return}openId=id;
-  const st=m.status,isDate=m.kind==='date',when=st==='approved'?'Unlocked '+mdT(m.approved_at):st==='claimed'?'Waiting for a parent’s OK':isDate?'Unlocks on '+md(m.target_date)+' ('+daysTo(m.target_date)+' days)':usually(m);
+  const st=m.status,isDate=m.kind==='date',when=st==='approved'?'Unlocked '+mdT(m.approved_at):st==='claimed'?'Waiting for a parent’s OK'+(role==='coach'&&m.claimed_at?' · claimed '+mdT(m.claimed_at):''):isDate?(role==='coach'?md(m.target_date):'Unlocks on '+md(m.target_date)+' ('+daysTo(m.target_date)+' days)'):usually(m);
+  const desc=role==='coach'?esc(m.descr||'').replace(/ ?Unlocks by itself on the day\./g,'').replace(/ ?Unlocks by itself\./g,''):esc(m.descr||'');
   $('sheet').className='sheet';$('sheet').style.removeProperty('--k');
-  $('sheet').innerHTML='<div class="grab"></div><div class="when" style="color:'+(m.id==='umass'||m.kind==='date'?'var(--maroon)':'var(--turf)')+'">'+when+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(m.descr||'')+'</p>'+rewardTag(m)+
+  $('sheet').innerHTML='<div class="grab"></div><div class="when" style="color:'+(m.id==='umass'||m.kind==='date'?'var(--maroon)':'var(--turf)')+'">'+when+'</div><h3>'+esc(m.title)+'</h3><p>'+desc+'</p>'+rewardTag(m)+
    (role==='parent'?'<div style="margin-top:14px"><label for="rwIn">Secret reward (she can’t see this until it unlocks)</label><input id="rwIn" maxlength="200" value="'+esc(m.reward||'')+'" placeholder="e.g. new stick, concert tickets"><div class="btns"><button class="btn alt" data-savereward="'+esc(m.id)+'">Save reward</button>'+payBtn(m)+actions(m)+(m.id.startsWith('c')?'<button class="x" data-delms="'+esc(m.id)+'">remove</button>':'')+'</div></div>':'<div class="btns">'+actions(m)+'</div>')+
    '<div class="btns"><button class="btn alt" data-close="1">Close</button></div>';
   $('scrim').hidden=false;
+  if(role==='coach'&&m.status==='approved')confetti(m.id==='umass');
 }
 function closeSheet(){$('scrim').hidden=true;openId=null}
 $('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeSheet()});
@@ -632,20 +720,24 @@ document.addEventListener('click',async e=>{
   else if(d.savereward){if(await act('set_reward',{p_id:d.savereward,p_reward:$('rwIn').value}))notice('Secret reward saved.')}
   else if(d.delms){if(d.sure!=='1'){d.sure='1';b.textContent='tap again to remove';return}if(await act('delete_milestone',{p_id:d.delms}))closeSheet()}
   else if(d.dele){if(d.sure!=='1'){d.sure='1';b.textContent='tap again to delete';return}await act('delete_entry',{p_id:+d.dele})}
+  else if(d.approveclip){if(await act('approve_clip',{p_id:+d.approveclip}))notice('Approved. Coach Jana can see this clip now.')}
+  else if(d.delclip){if(d.sure!=='1'){d.sure='1';b.textContent='tap again to delete';return}
+    try{const p=await rpc('delete_clip',{p_id:+d.delclip});if(p){try{await sb('object/clips/'+encodeURIComponent(p),{method:'DELETE'})}catch(e){}}await load()}catch(e){notice('Couldn’t delete: '+e.message)}}
 });
-$('ptBtn').addEventListener('click',async()=>{if($('ptBtn').classList.contains('done'))return;
+$('ptBtn').addEventListener('click',async()=>{if(role==='coach')return;if($('ptBtn').classList.contains('done'))return;
   if(await act('post_entry',{p_day:key(new Date()),p_pt:true,p_bend:null,p_pain:null,p_swell:'',p_body:''})){const s=streak();confetti(false);if(s>1&&s%7===0)notice(s+' days of PT in a row!')}});
 const num=(el,max)=>{const v=el.value.trim();if(v==='')return null;const n=Math.round(+v);return isFinite(n)?Math.max(0,Math.min(max,n)):null};
-$('noteForm').addEventListener('submit',async e=>{e.preventDefault();
+$('noteForm').addEventListener('submit',async e=>{e.preventDefault();if(role==='coach')return;
   const a={p_day:key(new Date()),p_pt:false,p_bend:num($('nBend'),160),p_pain:num($('nPain'),10),p_swell:$('nSwell').value,p_body:$('nText').value.trim()};
   if(!a.p_body&&a.p_bend==null&&a.p_pain==null&&!a.p_swell){$('nMsg').textContent='Write something first.';return}
   $('nBtn').disabled=true;if(await act('post_entry',a)){e.target.reset();$('nMsg').textContent='Posted.';setTimeout(()=>$('nMsg').textContent='',2000)}$('nBtn').disabled=false});
+$('clipBtn').addEventListener('click',uploadClip);
 $('setForm').addEventListener('submit',async e=>{e.preventDefault();if(await act('save_settings',{p_name:$('stName').value,p_surgery:$('stSurg').value||null,p_birthday:$('stBday').value||null,p_sport:$('stSport').value})){$('setMsg').textContent='Saved.';setTimeout(()=>$('setMsg').textContent='',2000)}});
 $('addForm').addEventListener('submit',async e=>{e.preventDefault();if(await act('add_milestone',{p_title:$('aTitle').value,p_descr:'',p_target:$('aDate').value||null,p_kind:$('aKind').value,p_stars:10}))e.target.reset()});
 
 new ResizeObserver(()=>{if(S)drawField()}).observe($('field'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY)load()});
-setInterval(()=>{if(!document.hidden&&KEY&&!busy&&$('scrim').hidden&&!document.activeElement?.matches('input,textarea,select'))load()},45000);
+setInterval(()=>{if(!document.hidden&&KEY&&!busy&&$('scrim').hidden&&!document.activeElement?.matches('input,textarea,select')&&![...document.querySelectorAll('video')].some(v=>!v.paused))load()},45000);
 if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))$('homeTip').hidden=false;
 if(KEY)load();else $('gate').hidden=false;
 }
