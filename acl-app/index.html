@@ -34,7 +34,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,sys
 h1{margin:0;font-size:clamp(30px,5.4vw,52px);line-height:1.02}
 .season{margin:6px 0 0;opacity:.85;font-weight:600}
 .pill{display:inline-block;margin-left:8px;font-size:13px;font-weight:800;padding:1px 9px;border-radius:999px;background:var(--maroon);color:#fff;vertical-align:2px}
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#101312;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #0b0d0c;min-width:min(100%,420px)}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#101312;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #0b0d0c;min-width:min(100%,420px)}
 .board div{padding:8px 14px 10px;border-left:2px solid #222826;text-align:center}
 .board div:first-child{border-left:0}
 .board b{display:block;font-family:Graduate,sans-serif;font-weight:400;font-size:clamp(26px,4vw,34px);line-height:1.1;color:#fff;white-space:nowrap}
@@ -214,7 +214,6 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
     </div>
     <div class="board" aria-label="Scoreboard">
       <div><b id="sWeek">–</b><span>Week</span></div>
-      <div><b id="sStreak">0</b><span>PT streak</span></div>
       <div class="sign"><b id="sSign">–</b><span>To signing</span></div>
     </div>
   </div>
@@ -394,7 +393,6 @@ function render(){
   $('season').textContent='Dec 1 2026 – Dec 1 2027'+(cfg.sport?' · '+cfg.sport:'');
   $('who').textContent=role==='parent'?'Parent':role==='coach'?'Coach Jana':her();
   const days=Math.floor((D(S.today)-D(cfg.surgery_date||S.today))/864e5);$('sWeek').textContent=Math.floor(days/7)+1;
-  $('sStreak').textContent=streak();
   const um=S.milestones.find(m=>m.id==='umass'),left=um?Math.round((D(um.target_date)-D(S.today))/864e5):null;
   $('sSign').textContent=um?.status==='approved'?'Signed':left==null?'–':left>0?left+'d':'Today';
   $('hint').textContent=role==='coach'?'Watching Quinn’s comeback — tap any spot to see the goal, and scroll down for her video clips.':role==='parent'?'Circles are goals she hits; diamonds on the sideline are dates. Tap any one to set its secret reward.':'Circles are goals, diamonds on the sideline are big dates. Tap one to open it. Hit a goal? Tap “I did it!”';
@@ -420,7 +418,7 @@ function render(){
   const did=S.entries.some(e=>e.pt&&e.day===key(new Date()));
   $('ptBtn').classList.toggle('done',did);$('ptTick').textContent=did?'✓':'';
   $('ptTitle').textContent=did?'PT done today':'Did my PT today';
-  $('ptSub').textContent=did?streak()+'-day streak. Nice work.':'Tap when the home exercises are done';
+  $('ptSub').textContent='Tap when the home exercises are done';
   // up next
   const nx=ms.find(m=>m.status!=='approved'),nd=dates().find(m=>m.status!=='approved');
   $('next').innerHTML=(nx?'<div class="lab">'+(nx.status==='claimed'?'Waiting for a parent’s OK':'Next goal · '+usually(nx).toLowerCase())+'</div><h3>'+esc(nx.title)+'</h3><p>'+esc(nx.descr||'')+'</p>'+rewardTag(nx)+'<div class="btns">'+actions(nx)+'</div>':'<h3>Every goal is done.</h3><p>What a season.</p>')+
@@ -725,7 +723,7 @@ document.addEventListener('click',async e=>{
     try{const p=await rpc('delete_clip',{p_id:+d.delclip});if(p){try{await sb('object/clips/'+encodeURIComponent(p),{method:'DELETE'})}catch(e){}}await load()}catch(e){notice('Couldn’t delete: '+e.message)}}
 });
 $('ptBtn').addEventListener('click',async()=>{if(role==='coach')return;if($('ptBtn').classList.contains('done'))return;
-  if(await act('post_entry',{p_day:key(new Date()),p_pt:true,p_bend:null,p_pain:null,p_swell:'',p_body:''})){const s=streak();confetti(false);if(s>1&&s%7===0)notice(s+' days of PT in a row!')}});
+  if(await act('post_entry',{p_day:key(new Date()),p_pt:true,p_bend:null,p_pain:null,p_swell:'',p_body:''})){confetti(false)}});
 const num=(el,max)=>{const v=el.value.trim();if(v==='')return null;const n=Math.round(+v);return isFinite(n)?Math.max(0,Math.min(max,n)):null};
 $('noteForm').addEventListener('submit',async e=>{e.preventDefault();if(role==='coach')return;
   const a={p_day:key(new Date()),p_pt:false,p_bend:num($('nBend'),160),p_pain:num($('nPain'),10),p_swell:$('nSwell').value,p_body:$('nText').value.trim()};
