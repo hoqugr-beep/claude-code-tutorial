@@ -94,6 +94,14 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
 /* video clips */
 .clip{display:grid;gap:8px}
 .clip video{width:100%;border-radius:14px;background:#000;display:block;max-height:420px}
+.clipthumb{position:relative;width:150px;max-width:46%;aspect-ratio:3/4;border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;display:block;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.clipthumb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;max-height:none;border-radius:0}
+.clipthumb .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;text-shadow:0 1px 8px rgba(0,0,0,.8);pointer-events:none}
+.clipthumb.lift{opacity:.35}
+#trashBar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);z-index:60;display:flex;align-items:center;gap:10px;background:#881c1c;color:#fff;font-weight:800;padding:14px 22px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.4);transition:transform .18s,background .18s;pointer-events:none}
+#trashBar.show{transform:translate(-50%,0)}
+#trashBar.hot{background:#c02424;transform:translate(-50%,0) scale(1.07)}
+#clipGhost{position:fixed;z-index:61;width:150px;padding:10px 12px;border-radius:12px;background:#1f2421;color:#fff;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}
 .clip .cap{font-weight:700}
 .clip .meta{font-size:13px;color:var(--mute)}
 .notice{margin-top:14px;border-radius:12px;padding:10px 14px;background:var(--chalk);color:var(--ink);font-weight:600}
@@ -299,6 +307,7 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
 </div>
 
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="trashBar">🗑️ Drop to delete</div>
 <form name="claim-alert" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
   <input type="hidden" name="form-name" value="claim-alert">
   <input type="hidden" name="subject" value="Quinn says she hit a goal">
@@ -460,7 +469,7 @@ function renderClips(){
   if(!clips.length){list.innerHTML='<p class="empty">No clips yet.'+(role==='coach'?'':' Add the first one below.')+'</p>';return}
   list.innerHTML=clips.map(c=>{const nm=c.uploaded_by==='parent'?'Parent':her();
     const pend=!c.approved;
-    return '<div class="clip"><video data-cpath="'+esc(c.path)+'" controls preload="metadata" playsinline></video>'+
+    return '<div class="clip"><button class="clipthumb" data-openclip="'+esc(c.path)+'" aria-label="Play clip"><video data-cpath="'+esc(c.path)+'" muted preload="metadata" playsinline></video><span class="play">▶</span></button>'+
     (c.caption?'<div class="cap">'+esc(c.caption)+'</div>':'')+
     '<div class="meta">'+esc(nm)+' · '+mdT(c.created_at)+(role!=='coach'?'<button class="x" data-delclip="'+c.id+'">delete</button>':'')+'</div>'+
     (pend?'<div class="meta">'+(role==='parent'?'<button class="x" data-approveclip="'+c.id+'">approve</button>':'Waiting for Dad’s approval')+'</div>':'')+'</div>'}).join('');
@@ -469,6 +478,64 @@ function renderClips(){
     catch(e){v.insertAdjacentHTML('afterend','<p class="small">This clip couldn’t load.</p>')}
   });
 }
+async function openClip(path){
+  const c=(S.clips||[]).find(x=>x.path===path);if(!c)return;
+  const nm=c.uploaded_by==='parent'?'Parent':her();
+  $('sheet').className='sheet';$('sheet').style.removeProperty('--k');
+  $('sheet').innerHTML='<div class="grab"></div>'+(c.caption?'<h3>'+esc(c.caption)+'</h3>':'<h3>Clip</h3>')+'<p class="small">'+esc(nm)+' · '+mdT(c.created_at)+'</p><video id="clipBig" controls autoplay playsinline style="width:100%;border-radius:14px;background:#000;display:block;max-height:68vh"></video><div class="btns" style="margin-top:14px"><button class="btn alt" data-close="1">Close</button></div>';
+  $('scrim').hidden=false;
+  try{const v=$('clipBig');v.src=await clipUrl(path);v.play().catch(()=>{})}
+  catch(e){$('clipBig').insertAdjacentHTML('afterend','<p class="small">This clip couldn’t load.</p>')}
+}
+/* ---------- drag a clip thumbnail to the trash to delete it ---------- */
+let dragging=false,justDragged=false,dragTimer=null,dragState=null;
+function trashHot(x,y){const r=$('trashBar').getBoundingClientRect();return x>=r.left-20&&x<=r.right+20&&y>=r.top-20&&y<=r.bottom+20}
+function dragCleanup(){
+  if(dragTimer){clearTimeout(dragTimer);dragTimer=null}
+  if(dragState){dragState.el.classList.remove('lift');dragState.el.style.touchAction=''}
+  $('clipGhost')?.remove();$('trashBar').classList.remove('show','hot');
+  dragging=false;dragState=null;
+}
+function dragFinish(e){
+  if(!dragState)return;
+  const over=e.clientX!=null&&trashHot(e.clientX,e.clientY);
+  const {path,id,cap}=dragState;
+  dragCleanup();
+  justDragged=true;setTimeout(()=>justDragged=false,150);
+  if(!over)return;
+  $('sheet').className='sheet';$('sheet').style.removeProperty('--k');
+  $('sheet').innerHTML='<div class="grab"></div><h3>Delete this clip?</h3><p>'+esc(cap||'Clip')+'</p><div class="btns"><button class="btn" style="background:var(--maroon)" data-delclip="'+id+'" data-sure="1">Delete clip</button><button class="btn alt" data-close="1">Keep it</button></div>';
+  $('scrim').hidden=false;
+}
+$('clipList').addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.clipthumb');if(!t||role==='coach')return;
+  const path=t.dataset.openclip;if(!path)return;
+  const x0=e.clientX,y0=e.clientY;
+  dragTimer=setTimeout(()=>{
+    dragTimer=null;dragging=true;
+    const c=(S.clips||[]).find(x=>x.path===path);
+    dragState={path,id:c?c.id:null,cap:(c&&c.caption)||'Clip',el:t};
+    t.classList.add('lift');t.style.touchAction='none';
+    const g=document.createElement('div');g.id='clipGhost';g.textContent='▶ '+dragState.cap;document.body.appendChild(g);
+    g.style.left=Math.max(8,x0-75)+'px';g.style.top=(y0-22)+'px';
+    $('trashBar').classList.add('show');
+    try{t.setPointerCapture(e.pointerId)}catch(_){}
+  },350);
+  const move=ev=>{
+    if(dragTimer&&(Math.abs(ev.clientX-x0)>10||Math.abs(ev.clientY-y0)>10)){clearTimeout(dragTimer);dragTimer=null}
+    if(!dragState)return;
+    const g=$('clipGhost');if(g){g.style.left=Math.max(8,ev.clientX-75)+'px';g.style.top=(ev.clientY-22)+'px'}
+    $('trashBar').classList.toggle('hot',trashHot(ev.clientX,ev.clientY));
+  };
+  const up=ev=>{
+    window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+    if(dragTimer){clearTimeout(dragTimer);dragTimer=null;return}
+    dragFinish(ev);
+  };
+  window.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',up);
+  window.addEventListener('pointercancel',up);
+});
 
 /* ---------- the field: drawn after Garber Field (women's lacrosse markings) ---------- */
 function drawField(){
@@ -659,7 +726,7 @@ function openSpot(id){
   $('scrim').hidden=false;
   if(role==='coach'&&m.status==='approved')confetti(m.id==='umass');
 }
-function closeSheet(){$('scrim').hidden=true;openId=null}
+function closeSheet(){const v=$('sheet').querySelector('video');if(v)v.pause();$('scrim').hidden=true;openId=null}
 $('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scrim').hidden&&!celebrating)closeSheet();
   const g=e.target.closest?.('[data-spot]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSpot(g.dataset.spot)}});
@@ -706,6 +773,7 @@ function claimAlert(m){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.close)closeSheet();
+  else if(d.openclip){if(justDragged){justDragged=false;return}openClip(d.openclip);}
   else if(d.claim){const m=S.milestones.find(x=>x.id===d.claim);if(await act('claim_milestone',{p_id:d.claim})){closeSheet();notice('Sent! A parent will confirm it.');if(role==='kid'&&m)claimAlert(m)}}
   else if(d.approve){const m=S.milestones.find(x=>x.id===d.approve);if(await act('approve_milestone',{p_id:d.approve})){closeSheet();confetti(m?.id==='umass');notice('Unlocked. '+her()+' gets the reveal next time she opens the app.')}}
   else if(d.unclaim){if(await act('unclaim_milestone',{p_id:d.unclaim})){closeSheet();notice(role==='parent'?'Sent back. The goal is open again.':'Claim undone.')}}
@@ -720,7 +788,7 @@ document.addEventListener('click',async e=>{
   else if(d.dele){if(d.sure!=='1'){d.sure='1';b.textContent='tap again to delete';return}await act('delete_entry',{p_id:+d.dele})}
   else if(d.approveclip){if(await act('approve_clip',{p_id:+d.approveclip}))notice('Approved. Coach Jana can see this clip now.')}
   else if(d.delclip){if(d.sure!=='1'){d.sure='1';b.textContent='tap again to delete';return}
-    try{const p=await rpc('delete_clip',{p_id:+d.delclip});if(p){try{await sb('object/clips/'+encodeURIComponent(p),{method:'DELETE'})}catch(e){}}await load()}catch(e){notice('Couldn’t delete: '+e.message)}}
+    try{const p=await rpc('delete_clip',{p_id:+d.delclip});if(p){try{await sb('object/clips/'+encodeURIComponent(p),{method:'DELETE'})}catch(e){}}await load()}catch(e){notice('Couldn’t delete: '+e.message)}closeSheet()}
 });
 $('ptBtn').addEventListener('click',async()=>{if(role==='coach')return;if($('ptBtn').classList.contains('done'))return;
   if(await act('post_entry',{p_day:key(new Date()),p_pt:true,p_bend:null,p_pain:null,p_swell:'',p_body:''})){confetti(false)}});
@@ -735,7 +803,7 @@ $('addForm').addEventListener('submit',async e=>{e.preventDefault();if(await act
 
 new ResizeObserver(()=>{if(S)drawField()}).observe($('field'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY)load()});
-setInterval(()=>{if(!document.hidden&&KEY&&!busy&&$('scrim').hidden&&!document.activeElement?.matches('input,textarea,select')&&![...document.querySelectorAll('video')].some(v=>!v.paused))load()},45000);
+setInterval(()=>{if(!document.hidden&&KEY&&!busy&&!dragging&&$('scrim').hidden&&!document.activeElement?.matches('input,textarea,select')&&![...document.querySelectorAll('video')].some(v=>!v.paused))load()},45000);
 if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))$('homeTip').hidden=false;
 if(KEY)load();else $('gate').hidden=false;
 }
