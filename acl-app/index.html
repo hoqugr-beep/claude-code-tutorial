@@ -82,7 +82,8 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--turf)}
 details summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:15px;margin-top:10px}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
 label{display:block;font-size:13px;font-weight:800;margin-bottom:3px}
-.feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.feed{display:grid;gap:14px}
+#clipList{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .note{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
 .note .meta{font-size:13px;color:var(--mute)}
@@ -427,8 +428,9 @@ function render(){
   const nx=ms.find(m=>m.status!=='approved'),nd=dates().find(m=>m.status!=='approved');
   $('next').innerHTML=(nx?'<div class="lab">'+(nx.status==='claimed'?'Waiting for a parent’s OK':'Next goal · '+usually(nx).toLowerCase())+'</div><h3>'+esc(nx.title)+'</h3><p>'+esc(nx.descr||'')+'</p>'+rewardTag(nx)+'<div class="btns">'+actions(nx)+'</div>':'<h3>Every goal is done.</h3><p>What a season.</p>')+
     (nd?'<p class="small" style="margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px">Next big date: <b style="color:var(--maroon)">'+esc(nd.title)+'</b> · '+md(nd.target_date)+' ('+(daysTo(nd.target_date)<=0?'today':daysTo(nd.target_date)+' days')+')</p>':'');
-  // feed
-  $('feed').innerHTML=S.entries.length?S.entries.slice(0,60).map(e=>{const p=e.who==='parent',nm=p?'Parent':her();
+  // feed: only entries with something written or measured — bare "PT done" check-offs stay on the calendar, not here
+  const shown=(S.entries||[]).filter(e=>e.body||e.bend!=null||e.pain!=null||e.swell);
+  $('feed').innerHTML=shown.length?shown.slice(0,60).map(e=>{const p=e.who==='parent',nm=p?'Parent':her();
     const chips=[e.pt?'PT done':'',e.bend!=null?e.bend+'° bend':'',e.pain!=null?'pain '+e.pain+'/10':'',e.swell?'swelling: '+e.swell:''].filter(Boolean);
     return '<div class="note"><div class="av" style="background:'+(p?'var(--ink)':'var(--turf)')+'">'+esc(nm[0])+'</div><div><div class="meta"><b>'+esc(nm)+'</b>'+md(e.day)+(e.who===role?'<button class="x" data-dele="'+esc(e.id)+'">delete</button>':'')+'</div>'+(e.body?'<p>'+esc(e.body)+'</p>':'')+chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('')+'</div></div>'}).join(''):'<p class="empty">No notes yet.</p>';
   $('noteForm').style.display=role==='coach'?'none':'';
