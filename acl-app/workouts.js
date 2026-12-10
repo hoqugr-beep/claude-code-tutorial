@@ -65,7 +65,7 @@ const W=[
   {t:'Full-body power',m:40,b:[['Power clean or med-ball slam','4 × 4'],['Bulgarian split squat','3 × 8/side'],['Push-ups','3 × 15'],['Lateral bounds','3 × 6/side'],['Farmer carry','3 × 40 m']]},
   {t:'Lacrosse',m:45,b:[['Team practice, or skills: dodges, shooting on the run, ground balls, both hands (as cleared)','45 min'],['Prevention warm-up first, every time','10 min']]}]];
 
-const START='2026-12-06',END='2027-12-01';
+const START='2026-12-01',END='2027-12-01';
 function d(s){return new Date(String(s).slice(0,10)+'T12:00:00')}
 window.WORKOUT_RANGE={start:START,end:END};
 const KNEE=/squat|lunge|step-up|wall sit|bridge|hamstring|nordic|jump|hop|bound|landing|run|sprint|jog|shuttle|cut|agility|ladder|decel|bike|balance|heel slide|quad set|straight-leg|PT program|PT activation|PT home|dodg|practice|deadlift|calf raise|hip thrust|walk|copenhagen|clean|shooting on the move|thrust/i;
