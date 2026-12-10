@@ -678,10 +678,10 @@ function openWorkout(day){
    '<p class="small" style="margin-top:10px">'+esc(w.note)+' If something hurts or the left knee swells, stop and check with your PT.</p>'+
    (lg?.done?'<div class="prize" style="margin:6px 0">✓ Done '+mdT(lg.done_at)+'</div>':'')+
    (role==='coach'?'<p class="small" style="margin-top:12px">PT: '+(ptDone?'done ✓':'not marked')+'</p>':future?'<p class="small" style="margin-top:12px">You can check PT off on the day.</p>':'<button class="ptbtn'+(ptDone?' done':'')+'" data-ptday="'+day+'" style="margin-top:12px"><span class="tick">'+(ptDone?'✓':'')+'</span><span><strong>'+(ptDone?'PT done':'Did my PT')+'</strong><small>'+(ptDone?'Tap to undo':'Tap when the home exercises are done')+'</small></span></button>')+
+   (role==='coach'?'<p class="small" style="margin-top:12px">Workout: '+(lg?.done?'done ✓':'not done')+'</p>':future?'<p class="small" style="margin-top:12px">You can check it off on the day.</p>':'<button class="ptbtn'+(lg?.done?' done':'')+'" data-wktoggle="'+day+'" style="margin-top:12px"><span class="tick">'+(lg?.done?'✓':'')+'</span><span><strong>'+(lg?.done?'Workout done':'I did the workout')+'</strong><small>'+(lg?.done?'Tap to undo':'Tap when the workout is done')+'</small></span></button>')+
    '<label for="wkNotes" style="margin-top:12px">What I did</label><textarea id="wkNotes" maxlength="2000" placeholder="Sets, weights, swaps, how the knee felt…"'+(role==='coach'?' disabled':'')+'>'+esc(lg?.notes||'')+'</textarea>'+
    (lg?.notes?'<p class="small">Last saved by '+esc(who)+'</p>':'')+
-   '<div class="btns">'+(role==='coach'?'<span class="small">Read-only — this is '+esc(her())+'’s log.</span>':(future?'<span class="small">You can check it off on the day.</span><button class="btn alt" data-wksave="'+day+'">Save notes</button>':
-     (lg?.done?'<button class="btn alt" data-wksave="'+day+'">Save notes</button><button class="btn alt" data-wkundo="'+day+'">Undo done</button>':'<button class="btn big" data-wkdone="'+day+'">I did the workout</button><button class="btn alt" data-wksave="'+day+'">Save notes</button>')))+'</div>'+
+   '<div class="btns">'+(role==='coach'?'<span class="small">Read-only — this is '+esc(her())+'’s log.</span>':(future?'<span class="small">You can check it off on the day.</span>':'')+'<button class="btn alt" data-wksave="'+day+'">Save notes</button>')+'</div>'+
    '<div class="btns"><button class="btn alt" data-close="1">Close</button></div>';
   $('scrim').hidden=false;
   if(day===WORKOUT_RANGE.start){let seen=false;try{seen=sessionStorage.getItem('day1')==='1';sessionStorage.setItem('day1','1')}catch(e){}if(!seen)setTimeout(()=>confetti(true),700)}
@@ -775,9 +775,10 @@ document.addEventListener('click',async e=>{
   else if(d.approve){const m=S.milestones.find(x=>x.id===d.approve);if(await act('approve_milestone',{p_id:d.approve})){closeSheet();confetti(m?.id==='umass');notice('Unlocked. '+her()+' gets the reveal next time she opens the app.')}}
   else if(d.unclaim){if(await act('unclaim_milestone',{p_id:d.unclaim})){closeSheet();notice(role==='parent'?'Sent back. The goal is open again.':'Claim undone.')}}
   else if(d.reopen){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}await act('reopen_milestone',{p_id:d.reopen})}
-  else if(d.wkdone){if(await act('save_workout',{p_day:d.wkdone,p_done:true,p_notes:$('wkNotes')?.value||''}))workoutDone(d.wkdone)}
+  else if(d.wktoggle){const day=d.wktoggle,lg=wlog(day);
+    if(lg?.done){if(await act('save_workout',{p_day:day,p_done:false,p_notes:$('wkNotes')?.value||''}))openWorkout(day)}
+    else if(await act('save_workout',{p_day:day,p_done:true,p_notes:$('wkNotes')?.value||''}))workoutDone(day)}
   else if(d.wksave){const lg=wlog(d.wksave);if(await act('save_workout',{p_day:d.wksave,p_done:!!lg?.done,p_notes:$('wkNotes')?.value||''})){openWorkout(d.wksave);notice('Notes saved.')}}
-  else if(d.wkundo){if(d.sure!=='1'){d.sure='1';b.textContent='Tap again to undo';return}if(await act('save_workout',{p_day:d.wkundo,p_done:false,p_notes:$('wkNotes')?.value||''}))openWorkout(d.wkundo)}
   else if(d.ptday){const day=d.ptday;b.disabled=true;const ptDone=(S.entries||[]).some(e=>e.pt&&e.day===day);
     if(ptDone){const ids=(S.entries||[]).filter(e=>e.pt&&e.day===day).map(e=>e.id);let ok=true;for(const id of ids){try{await rpc('delete_entry',{p_id:id})}catch(e){ok=false}}if(ok){await load();b.classList.remove('done');b.querySelector('.tick').textContent='';b.querySelector('strong').textContent='Did my PT';b.querySelector('small').textContent='Tap when the home exercises are done';notice('PT unchecked for '+md(day)+'.')}else notice('Couldn’t undo PT, try again.')}
     else if(await act('post_entry',{p_day:day,p_pt:true,p_bend:null,p_pain:null,p_swell:'',p_body:''})){b.classList.add('done');b.querySelector('.tick').textContent='✓';b.querySelector('strong').textContent='PT done';b.querySelector('small').textContent='Tap to undo';confetti(false)}
