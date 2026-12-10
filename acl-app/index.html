@@ -432,7 +432,7 @@ function render(){
   const shown=(S.entries||[]).filter(e=>e.body||e.bend!=null||e.pain!=null||e.swell);
   $('feed').innerHTML=shown.length?shown.slice(0,60).map(e=>{const p=e.who==='parent',nm=p?'Parent':her();
     const chips=[e.pt?'PT done':'',e.bend!=null?e.bend+'° bend':'',e.pain!=null?'pain '+e.pain+'/10':'',e.swell?'swelling: '+e.swell:''].filter(Boolean);
-    return '<div class="note"><div class="av" style="background:'+(p?'var(--ink)':'var(--turf)')+'">'+esc(nm[0])+'</div><div><div class="meta"><b>'+esc(nm)+'</b>'+md(e.day)+(e.who===role?'<button class="x" data-dele="'+esc(e.id)+'">delete</button>':'')+'</div>'+(e.body?'<p>'+esc(e.body)+'</p>':'')+chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('')+'</div></div>'}).join(''):'<p class="empty">No notes yet.</p>';
+    return '<div class="note"><div class="av" style="background:'+(p?'var(--ink)':'var(--turf)')+'">'+esc(nm[0])+'</div><div><div class="meta"><b>'+esc(nm)+'</b>'+md(e.day)+(e.who===role?'<button class="x" data-edite="'+esc(e.id)+'">edit</button><button class="x" data-dele="'+esc(e.id)+'">delete</button>':'')+'</div>'+(e.body?'<p>'+esc(e.body)+'</p>':'')+chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('')+'</div></div>'}).join(''):'<p class="empty">No notes yet.</p>';
   $('noteForm').style.display=role==='coach'?'none':'';
   $('clipUp').hidden=role==='coach';
   $('clipNote').hidden=role!=='kid';
@@ -796,6 +796,11 @@ document.addEventListener('click',async e=>{
     $('sheet').innerHTML='<div class="grab"></div><h3>Edit caption</h3><label for="capIn">Caption</label><input id="capIn" maxlength="120" value="'+esc(c.caption||'')+'" placeholder="e.g. First jog — week 12"><div class="btns"><button class="btn" data-savecap="'+c.id+'">Save caption</button><button class="btn alt" data-close="1">Cancel</button></div>';
     $('scrim').hidden=false;$('capIn').focus();$('capIn').select();}
   else if(d.savecap){if(await act('edit_clip',{p_id:+d.savecap,p_caption:$('capIn').value})){closeSheet();notice('Caption saved.')}}
+  else if(d.edite){const e=(S.entries||[]).find(x=>x.id===+d.edite);if(!e)return;
+    $('sheet').className='sheet';$('sheet').style.removeProperty('--k');
+    $('sheet').innerHTML='<div class="grab"></div><h3>Edit note</h3><label for="edText">Note</label><textarea id="edText" maxlength="2000" placeholder="A win, a worry, a cheer…">'+esc(e.body||'')+'</textarea><div class="nums" style="margin-top:12px"><div><label for="edBend">Bend °</label><input id="edBend" type="number" min="0" max="160" inputmode="numeric" value="'+(e.bend!=null?e.bend:'')+'"></div><div><label for="edPain">Pain 0–10</label><input id="edPain" type="number" min="0" max="10" inputmode="numeric" value="'+(e.pain!=null?e.pain:'')+'"></div><div><label for="edSwell">Swelling</label><select id="edSwell"><option value="">–</option><option'+(e.swell==='none'?' selected':'')+'>none</option><option'+(e.swell==='a little'?' selected':'')+'>a little</option><option'+(e.swell==='a lot'?' selected':'')+'>a lot</option></select></div></div><div class="btns"><button class="btn" data-saveed="'+e.id+'">Save changes</button><button class="btn alt" data-close="1">Cancel</button></div>';
+    $('scrim').hidden=false;$('edText').focus();}
+  else if(d.saveed){const a={p_id:+d.saveed,p_bend:num($('edBend'),160),p_pain:num($('edPain'),10),p_swell:$('edSwell').value,p_body:$('edText').value.trim()};if(!a.p_body&&a.p_bend==null&&a.p_pain==null&&!a.p_swell){notice('Write something first.');return}if(await act('edit_entry',a)){closeSheet();notice('Note updated.')}}
   else if(d.delclip){if(d.sure!=='1'){d.sure='1';b.textContent='tap again to delete';return}
     try{const p=await rpc('delete_clip',{p_id:+d.delclip});if(p){try{await sb('object/clips/'+encodeURIComponent(p),{method:'DELETE'})}catch(e){}}await load()}catch(e){notice('Couldn’t delete: '+e.message)}closeSheet()}
 });
